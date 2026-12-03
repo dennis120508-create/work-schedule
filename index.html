@@ -168,7 +168,11 @@
   @media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
   fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 0;margin:0 0 12px;min-width:0}
   legend{font-size:13px;color:var(--muted);padding:0 6px}
-  .only-case,.only-assign,.only-edit{display:none}
+  .only-case,.only-assign,.only-edit,.only-visit,.only-call,.only-home{display:none}
+  #editorForm[data-type="家訪"] .only-visit,#editorForm[data-type="電訪"] .only-visit{display:block}
+  #editorForm[data-type="電訪"] .only-call{display:grid}
+  #editorForm[data-type="家訪"] .only-home{display:block}
+  .vinfo{color:var(--accent);font-weight:600}
   #editorForm.floating .date-field{display:none}
   #editorForm:not(.floating) .float-note{display:none}
   #editorForm[data-type="個案服務"] .only-case{display:block}
@@ -235,9 +239,54 @@
   .v-void{background:#f1f1f1;color:#aaa;text-decoration:line-through}
   .stats{display:flex;gap:8px;flex-wrap:wrap}
   .stat{background:var(--accent-soft);border-radius:8px;padding:5px 10px;font-size:13px}
+  .chip.t-leave{background:#fff0e0;color:#b86e00;font-weight:600}
+  .b-leave{background:#b86e00;color:#fff;font-weight:700}
+  .lvmark{font-style:normal;font-size:10.5px;background:#f59e0b;color:#fff;border-radius:4px;padding:0 3px;line-height:15px}
+  .lvmark.ok{background:var(--accent)}
+  .leave-card.lv-open{border-left:4px solid #f59e0b;background:#fffaf1}
+  .leave-card.lv-done{border-left:4px solid var(--accent);background:#f6faf8}
+  .lv-strike{text-decoration:line-through;color:var(--muted)}
+  .lv-pill{font-size:12px;border-radius:20px;padding:1px 9px;background:#f59e0b;color:#fff;font-weight:600;white-space:nowrap}
+  .lv-pill.ok{background:var(--accent)}
+  .lv-mini{margin-top:6px;font-size:13.5px;line-height:1.6}
+  .lv-mini .todo{color:#b86e00;font-weight:600}
+  .lv-mini .ok{color:#4a4f57}
+  .lv-status{background:#fff4e0;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px;margin:4px 0 12px;color:#7a4a00}
+  .lv-status.ok{background:var(--accent-soft);border-color:#b9d8cc;color:var(--accent)}
+  .lv-bar{height:6px;background:rgba(0,0,0,.08);border-radius:3px;margin-top:6px;overflow:hidden}
+  .lv-bar i{display:block;height:100%;background:currentColor;border-radius:3px}
+  .lv-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .lv-row input[type=checkbox]{width:22px;height:22px}
+  .lv-row.done .lv-main b{color:var(--muted)}
+  .lv-result{font-size:14px;white-space:nowrap}
+  .lv-result.todo{color:#b86e00;font-weight:600}
+  .lv-result.ok{color:var(--accent)}
+  .lv-result.sub{color:var(--purple);font-weight:600}
+  .lv-del{border:none;background:none;color:var(--muted);padding:2px 6px}
+  .lv-chooser{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#faf9f6;border-radius:8px;padding:10px}
+  .lv-chooser .lv-sub{width:auto;flex:1;min-width:140px}
+  .lv-add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .lv-add input{flex:1;min-width:120px;width:auto}
+  .ro-cg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .ro-cg.on-leave{border-color:#f0c27a;background:#fffaf1}
+  .ro-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ro-head b{font-size:15px}
+  .ro-list{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+  .ro-list li.gone > :not(.lv-result):not(.muted){text-decoration:line-through;color:var(--muted)}
+  .ro-list li.ro-sub{color:var(--purple)}
+  .ro-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .ro-entry{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .ro-days{display:flex;gap:2px}
+  .wdchip{font-size:11px;width:20px;text-align:center;border-radius:4px;background:#f0eee8;color:#bbb}
+  .wdchip.on{background:var(--accent);color:#fff}
+  .ro-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .ro-add input{flex:1;min-width:110px;width:auto}
+  .ro-days.pick label{font-size:12.5px;display:flex;align-items:center;gap:1px;margin-right:4px}
+  @media (max-width:640px){.lv-row{grid-template-columns:auto 1fr auto}.lv-result{grid-column:2/-1;white-space:normal}.lv-del{grid-row:1;grid-column:3}}
   .rule-alert{background:#fdecea;border:2px solid #d50000;color:#a00000;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.5}
   .rule-alert .small{color:#7a2a2a;margin-top:2px}
   .b-rule{background:#d50000;color:#fff;font-weight:700}
+  .b-rule.early{background:#fdecea;color:#d50000;box-shadow:inset 0 0 0 1px #d50000}
   .rule-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fffafa}
   .rule-box .field{margin-bottom:8px}
   .evPaste{border:2px dashed #cfc9bc;border-radius:8px;padding:14px 10px;text-align:center;color:var(--muted);font-size:13px;cursor:text;outline:none;background:#fcfbf8;-webkit-user-select:text;user-select:text}
@@ -302,7 +351,7 @@
     /* 對話框改成全螢幕 */
     dialog:not(#lightbox){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
     dialog[open]:not(#lightbox){display:flex;flex-direction:column}
-    #editorForm{display:flex;flex-direction:column;height:100%;min-height:0}
+    dialog > form{display:flex;flex-direction:column;height:100%;min-height:0;width:100%}
     .dlg-body{flex:1;min-height:0;max-height:none;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
     .dlg-foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:6px}
     .dlg-foot button{flex:1 1 auto;padding:10px 8px}
@@ -365,6 +414,17 @@
         <div class="field"><label for="fParent">前一事件編號</label><input id="fParent" list="parentList" placeholder="後續異動才填 EVT-…"></div>
       </div>
       <div class="field only-case"><label for="fReason">異動原因</label><input id="fReason" placeholder="例如：案主住院，服務改期"></div>
+      <fieldset class="only-visit"><legend>訪視完成資料（狀態改為「已完成」時必填）</legend>
+        <div class="grid3">
+          <div class="field"><label for="fVisitDate">訪視日期</label><input type="date" id="fVisitDate"></div>
+          <div class="field"><label for="fVisitTime">時間</label><input type="time" id="fVisitTime"></div>
+          <div class="field only-home"><label for="fVisitEnd">結束時間（選填）</label><input type="time" id="fVisitEnd"></div>
+        </div>
+        <div class="grid2 only-call">
+          <div class="field"><label for="fContact">聯繫對象</label><select id="fContact"></select></div>
+          <div class="field"><label for="fContactNote">說明（如：父親）</label><input id="fContactNote"></div>
+        </div>
+      </fieldset>
       <fieldset class="only-assign"><legend>交辦資訊</legend>
         <div class="grid3">
           <div class="field"><label for="fAssigner">交辦人</label><input id="fAssigner" placeholder="誰交辦"></div>
@@ -420,6 +480,66 @@
   </div>
 </dialog>
 
+<!-- 居服員休假：個案處理清單 -->
+<dialog id="leaveDlg">
+  <div class="dlg-body" id="leaveBody"></div>
+  <div class="dlg-foot">
+    <button class="left" id="lvClose">關閉</button>
+    <button class="danger" id="lvVoid">作廢此休假</button>
+    <button id="lvRoster">從排班表重新帶入</button>
+  </div>
+</dialog>
+
+<!-- 登記居服員休假 -->
+<dialog id="leaveNewDlg">
+  <div class="dlg-body">
+    <h3 style="margin-top:0;font-size:18px">🧑‍⚕️ 登記居服員休假</h3>
+    <div class="field"><label for="lnCg">居服員 *</label><input id="lnCg" list="cgList" placeholder="輸入或選擇居服員"></div>
+    <div class="grid2">
+      <div class="field"><label for="lnFrom">休假日期 *</label><input type="date" id="lnFrom"></div>
+      <div class="field"><label for="lnTo">到（連休多天才填）</label><input type="date" id="lnTo"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="lnNotice">得知／通知日期</label><input type="date" id="lnNotice"></div>
+      <div class="field"><label for="lnNote">備註</label><input id="lnNote" placeholder="例如：家中有事"></div>
+    </div>
+    <div id="lnPreview"></div>
+  </div>
+  <div class="dlg-foot">
+    <button id="lnCancel">取消</button>
+    <button class="primary" id="lnSave">建立休假並帶入個案</button>
+  </div>
+</dialog>
+
+<!-- 休假前未處理提醒 -->
+<dialog id="popDlg">
+  <div class="dlg-body" id="popBody"></div>
+  <div class="dlg-foot"><button class="primary" id="popClose">知道了</button></div>
+</dialog>
+<datalist id="cgList"></datalist>
+<datalist id="clientList"></datalist>
+
+<!-- 家訪／電訪完成：填寫時間與聯繫對象 -->
+<dialog id="visitDlg">
+  <form id="visitForm">
+    <div class="dlg-body">
+      <h3 id="vdTitle" style="margin-top:0;font-size:18px" tabindex="-1" autofocus></h3>
+      <div class="muted" id="vdSub" style="margin-bottom:12px"></div>
+      <div class="grid3">
+        <div class="field"><label for="vdDate" id="vdDateLbl">日期 *</label><input type="date" id="vdDate" required></div>
+        <div class="field"><label for="vdTime" id="vdTimeLbl">時間 *</label><input type="time" id="vdTime" required></div>
+        <div class="field" id="vdEndWrap"><label for="vdEnd">結束時間（選填）</label><input type="time" id="vdEnd"></div>
+      </div>
+      <div class="grid2" id="vdContactWrap">
+        <div class="field"><label for="vdContact">聯繫對象 *</label><select id="vdContact"></select></div>
+        <div class="field"><label for="vdContactNote" id="vdNoteLbl">說明（如：父親）</label><input id="vdContactNote" placeholder="例如：父親、長女、隔壁王太太"></div>
+      </div>
+      <div class="field"><label for="vdMemo">備註（選填，會記在變更紀錄）</label><input id="vdMemo"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" id="vdCancel">取消</button><button type="submit" class="primary" id="vdSave">完成</button></div>
+  </form>
+</dialog>
+
 <!-- 家訪／電訪群組 -->
 <dialog id="groupDlg">
   <div class="dlg-body" id="groupBody"></div>
@@ -455,8 +575,8 @@
 <script>
 /* ================= 設定 ================= */
 const SOON_DAYS = 3;   // 到期前幾天開始提醒
-const TYPES = ['行程', '個案服務', '家訪', '電訪', '家訪紀錄', '電訪紀錄', '交辦', '其他'];
-const TYPE_CLS = { '行程': 't-sch', '個案服務': 't-case', '家訪': 't-home', '電訪': 't-call', '家訪紀錄': 't-homerec', '電訪紀錄': 't-callrec', '交辦': 't-asg', '其他': '' };
+const TYPES = ['行程', '個案服務', '家訪', '電訪', '家訪紀錄', '電訪紀錄', '交辦', '居服員休假', '其他'];
+const TYPE_CLS = { '行程': 't-sch', '個案服務': 't-case', '家訪': 't-home', '電訪': 't-call', '家訪紀錄': 't-homerec', '電訪紀錄': 't-callrec', '居服員休假': 't-leave', '交辦': 't-asg', '其他': '' };
 const SOURCES = ['', 'LINE', '電話', 'Email', '公文', '口頭', '系統', '其他'];
 const EV_KINDS = ['LINE截圖', '電話紀錄', 'Email', '照片', '文件', '其他'];
 const KIND_ICON = { 'LINE截圖': '💬', '電話紀錄': '📞', 'Email': '✉️', '照片': '📷', '文件': '📄', '其他': '📎' };
@@ -466,7 +586,8 @@ const FIELD_LABELS = {
   type: '類型', date: '事件日期', time: '時間', title: '事由', caseCode: '個案代碼', changeReason: '異動原因',
   assigner: '交辦人', assignedDate: '交辦日期', confirmed: '確認狀態', confirmedDate: '確認日期',
   noticeDate: '原始通知', source: '通知來源', recordDate: '補登／登錄', dueDate: '到期日',
-  status: '狀態', parentId: '前一事件', note: '備註', doneDate: '完成日期'
+  status: '狀態', parentId: '前一事件', note: '備註', doneDate: '完成日期',
+  visitDate: '訪視日期', visitTime: '訪視時間', visitEnd: '結束時間', contactType: '聯繫對象', contactNote: '對象說明'
 };
 const DATE_KEYS = { date: '事件日期', noticeDate: '原始通知', recordDate: '補登／登錄', dueDate: '到期日', assignedDate: '交辦日期', confirmedDate: '確認日期' };
 
@@ -587,6 +708,12 @@ function isDescendant(candidate, ancestor) {
 /* 警示 */
 function alertInfo(e) {
   if (!isOpen(e)) return [];
+  if (e.type === '居服員休假') {   // 休假前 SOON_DAYS 天仍未全部處理才列入提醒
+    const left = (e.leaveItems || []).filter(i => !i.done).length, d = diffDays(e.date, todayStr);
+    if (d < 0) return [{ lvl: 'over', text: `休假日已過，${left} 位未處理` }];
+    if (d <= SOON_DAYS) return [{ lvl: 'leave', text: d === 0 ? `今天休假，${left} 位未處理` : `休假剩 ${d} 天，${left} 位未處理` }];
+    return [{ lvl: 'leave', text: `代班待處理 ${left}`, early: true }];
+  }
   const res = [];
   if (e.dueDate) {
     const d = diffDays(e.dueDate, todayStr);
@@ -596,15 +723,20 @@ function alertInfo(e) {
   if (e.type === '交辦' && !e.confirmed) res.push({ lvl: 'unconf', text: '交辦未確認' });
   if (e.floating && !res.length && e.dueDate.slice(0, 7) <= ymOf(todayStr)) res.push({ lvl: 'daily', text: '本月待完成' });   // 完成前每日提醒
   const rh = eventRuleHits(e);
-  if (rh.length) res.unshift({ lvl: 'rule', text: '⚠ ' + (rh[0].rule.badge || '警示') });
+  if (rh.length) {
+    // BA 碼警示：事件日期前 SOON_DAYS 天才列入「需要處理的事項」；之前只在卡片上顯示標籤
+    const start = e.floating ? e.dueDate.slice(0, 7) + '-01' : e.date;
+    const early = !!start && diffDays(start, todayStr) > SOON_DAYS;
+    res.unshift({ lvl: 'rule', text: '⚠ ' + (rh[0].rule.badge || '警示') + (early ? `（${md(start)}）` : ''), early });
+  }
   return res;
 }
-const LVL_ORDER = { rule: -1, over: 0, soon: 1, unconf: 2, daily: 3 };
+const LVL_ORDER = { rule: -1, over: 0, leave: 0.5, soon: 1, unconf: 2, daily: 3 };
 function alertList() {
-  return events.map(e => ({ e, info: alertInfo(e) })).filter(a => a.info.length)
+  return events.map(e => ({ e, info: alertInfo(e).filter(i => !i.early) })).filter(a => a.info.length)
     .sort((a, b) => LVL_ORDER[a.info[0].lvl] - LVL_ORDER[b.info[0].lvl] || (a.e.dueDate || '9999').localeCompare(b.e.dueDate || '9999'));
 }
-const badge = i => `<span class="badge b-${i.lvl}">${i.text}</span>`;
+const badge = i => `<span class="badge b-${i.lvl}${i.early ? ' early' : ''}" ${i.early ? 'title="日期前 3 天才會列入需要處理的事項"' : ''}>${i.text}</span>`;
 const statusBadges = e => `<span class="badge ${STATUS_CLS[e.status] || ''}">${esc(e.status)}</span>` + alertInfo(e).map(badge).join('');
 const typeChip = t => `<span class="chip ${TYPE_CLS[t] || ''}">${esc(t)}</span>`;
 const caseChip = e => e.caseCode ? `<span class="chip case">${esc(e.caseCode)}</span>` : '';
@@ -618,7 +750,7 @@ function fieldDisplay(k, v) {
   return v === '' || v == null ? '（空）' : String(v);
 }
 async function applyChange(e, patch, note, extra = []) {
-  if ('status' in patch && patch.status !== e.status) patch.doneDate = patch.status === '已完成' ? todayStr : '';
+  if ('status' in patch && patch.status !== e.status && !('doneDate' in patch)) patch.doneDate = patch.status === '已完成' ? todayStr : '';
   const changes = [];
   for (const k of Object.keys(FIELD_LABELS))
     if (k in patch && String(e[k] ?? '') !== String(patch[k] ?? ''))
@@ -678,6 +810,7 @@ const sel = (id, opts, cur, allLabel) =>
 const VIEWS = {
   calendar: { label: '月曆', shell: calendarHTML },
   contracts: { label: '簽約個案', shell: contractsHTML },
+  roster: { label: '排班表', shell: rosterHTML },
   events: {
     label: '事件總資料庫',
     shell: () => `<div class="toolbar">
@@ -733,6 +866,7 @@ function render() {
 }
 function refresh() {
   render();
+  if ($('#leaveDlg').open && currentLeaveId) { const st = $('#leaveBody').scrollTop; openLeave(currentLeaveId); $('#leaveBody').scrollTop = st; }
   if ($('#groupDlg').open && currentGroup) openGroup(currentGroup.date, currentGroup.type, currentGroup.alert);
   if ($('#eventDlg').open && currentEventId) openEvent(currentEventId);
 }
@@ -744,6 +878,7 @@ function setView(k) {
 
 /* ================= 月曆首頁 ================= */
 function card(e) {
+  if (e.type === '居服員休假') return leaveCard(e);
   const kids = childrenOf(e), parent = e.parentId && byId(e.parentId);
   return `<article class="card" data-open-event="${e.id}">
     <div class="card-top"><span class="time">${e.floating ? '本月內' : (e.time || '全天')}</span><strong>${esc(e.title)}</strong>${typeChip(e.type)}${caseChip(e)}</div>
@@ -816,11 +951,13 @@ function calendarHTML() {
     if (d.getMonth() !== viewM) cls.push('other');
     if (k === todayStr) cls.push('today');
     if (k === selected) cls.push('sel');
-    cells += `<button class="${cls.join(' ')}" data-date="${k}" title="${k}　點兩下新增事件"><span class="num">${d.getDate()}</span><span class="marks">${cnt ? `<i class="dot">${cnt}</i>` : ''}${dues[k] ? `<i class="due" title="到期 ${dues[k]} 件">!</i>` : ''}</span></button>`;
+    const lvs = items.filter(e => e.type === '居服員休假');
+    const lvMark = lvs.length ? `<i class="lvmark ${lvs.every(e => e.status === '已完成') ? 'ok' : ''}" title="居服員休假">假</i>` : '';
+    cells += `<button class="${cls.join(' ')}" data-date="${k}" title="${k}　點兩下新增事件"><span class="num">${d.getDate()}</span><span class="marks">${lvMark}${cnt ? `<i class="dot">${cnt}</i>` : ''}${dues[k] ? `<i class="due" title="到期 ${dues[k]} 件">!</i>` : ''}</span></button>`;
   }
 
   const items = itemsOnDay(selected);
-  const others = items.filter(e => !VISIT_TYPES.includes(e.type)).sort(asc);
+  const others = items.filter(e => !VISIT_TYPES.includes(e.type)).sort((a, b) => (b.type === '居服員休假') - (a.type === '居服員休假') || asc(a, b));
   const groups = VISIT_TYPES.map(t => [t, items.filter(e => e.type === t)]).filter(([, a]) => a.length);
   const dueEvents = events.filter(e => e.dueDate === selected && isOpen(e) && e.date !== selected && !e.floating && !VISIT_TYPES.includes(e.type));
   const log = logs.find(l => l.date === selected);
@@ -834,12 +971,13 @@ function calendarHTML() {
         <button data-cal="today">今天</button>
       </div>
       <div class="grid7" id="calGrid">${cells}</div>
-      <p class="muted" style="margin-bottom:0"><i class="dot">n</i> 當天事項數（家訪／電訪等同類合併算一項）　<i class="due">!</i> 當天有事項到期<span class="swipe-hint">　左右滑動可換月</span><span class="dbl-hint">　點兩下日期可直接新增</span></p>
+      <p class="muted" style="margin-bottom:0"><i class="dot">n</i> 當天事項數（家訪／電訪等同類合併算一項）　<i class="due">!</i> 當天有事項到期　<i class="lvmark">假</i> 居服員休假（綠色＝代班已處理完）<span class="swipe-hint">　左右滑動可換月</span><span class="dbl-hint">　點兩下日期可直接新增</span></p>
     </section>
     <section class="panel" id="dayPanel">
       <div class="day-head">
         <h2>${md(selected)}（${weekday(selected)}）</h2>
         <button data-goto-log="${selected}">📝 工作日誌${log ? ' ✓' : ''}</button>
+        <button data-new-leave="">🧑‍⚕️ 居服員休假</button>
         <button class="primary" data-new>＋ 新增事件</button>
       </div>
       ${groups.map(([t, a]) => groupCard(selected, t, a)).join('')}
@@ -849,6 +987,51 @@ function calendarHTML() {
       ${log ? `<h3>📝 工作日誌</h3><p class="note" style="-webkit-line-clamp:4;cursor:pointer" data-goto-log="${selected}">${esc(log.content)}</p>` : ''}
     </section>
   </div>`;
+}
+
+/* ===== 家訪／電訪完成時必填資料 ===== */
+const NEEDS_VISIT_INFO = ['家訪', '電訪'];
+const CONTACT_TYPES = ['本人', '家屬', '朋友', '鄰居', '其他'];
+function visitMissing(type, d) {
+  const m = [];
+  if (!d.visitDate) m.push('日期');
+  if (!d.visitTime) m.push(type + '時間');
+  if (type === '電訪') { if (!d.contactType) m.push('聯繫對象'); else if (d.contactType === '其他' && !d.contactNote) m.push('聯繫對象說明'); }
+  return m.join('、');
+}
+const visitInfo = e => e.visitDate ? `${md(e.visitDate)} ${e.visitTime || ''}${e.visitEnd ? '–' + e.visitEnd : ''}${e.contactType ? `　聯繫：${e.contactType}${e.contactNote ? `（${e.contactNote}）` : ''}` : ''}`.trim() : '';
+let visitTarget = null;
+function openVisitDone(e) {
+  visitTarget = e.id;
+  const isCall = e.type === '電訪';
+  $('#vdTitle').textContent = `${isCall ? '📞' : '🏠'} 完成${e.type}：${e.title.split('｜')[1] || e.caseCode || e.title}`;
+  $('#vdSub').textContent = `${dateText(e)} · 期限 ${md(e.dueDate)} · ${e.code}`;
+  $('#vdDateLbl').textContent = `${e.type}日期 *`; $('#vdTimeLbl').textContent = `${isCall ? '電訪' : '開始'}時間 *`;
+  $('#vdDate').value = e.visitDate || todayStr; $('#vdTime').value = e.visitTime || ''; $('#vdEnd').value = e.visitEnd || '';
+  $('#vdContact').value = e.contactType || ''; $('#vdContactNote').value = e.contactNote || ''; $('#vdMemo').value = '';
+  $('#vdEndWrap').classList.toggle('hidden', isCall);
+  $('#vdContactWrap').classList.toggle('hidden', !isCall);
+  $('#vdContact').required = isCall;
+  updateContactNote();
+  $('#visitDlg').showModal();
+}
+function updateContactNote() {
+  const other = $('#vdContact').value === '其他';
+  $('#vdNoteLbl').textContent = other ? '說明 *（選「其他」時必填）' : '說明（如：父親）';
+  $('#vdContactNote').required = other && !$('#vdContactWrap').classList.contains('hidden');
+}
+async function saveVisitDone(ev) {
+  ev.preventDefault();
+  const e = byId(visitTarget); if (!e) return;
+  const d = { visitDate: $('#vdDate').value, visitTime: $('#vdTime').value, visitEnd: e.type === '家訪' ? $('#vdEnd').value : '',
+    contactType: e.type === '電訪' ? $('#vdContact').value : '', contactNote: e.type === '電訪' ? $('#vdContactNote').value.trim() : '' };
+  const miss = visitMissing(e.type, d);
+  if (miss) return toast('請填寫：' + miss);
+  if (d.visitEnd && d.visitEnd <= d.visitTime) return toast('結束時間要晚於開始時間');
+  await applyChange(e, { ...d, status: '已完成', doneDate: d.visitDate }, $('#vdMemo').value.trim() || `完成${e.type}`);
+  $('#visitDlg').close(); visitTarget = null;
+  toast(`已完成${e.type}：${visitInfo(e)}`);
+  refresh();
 }
 
 /* ===== 群組視窗：點開「家訪 24 人」顯示個別事件，可批次完成 ===== */
@@ -868,24 +1051,26 @@ function openGroup(date, type, alert) {
   $('#groupBody').innerHTML = `
     <h3 class="detail-title" style="margin-top:0">${VISIT_ICON[type]} ${type}<span class="muted" style="font-weight:400">　${alert ? '所有待處理' : `${md(currentGroup.date)}（${weekday(currentGroup.date)}）`}</span></h3>
     <div class="stats" style="margin:8px 0 12px"><div class="stat">共 <b>${all.length}</b> 人</div><div class="stat">已完成 <b>${done}</b></div><div class="stat">待完成 <b>${all.length - done}</b></div></div>
+    ${NEEDS_VISIT_INFO.includes(type) ? `<div class="rule-box" style="background:#f7faf8;border-color:#cfe3da;font-size:13.5px">${type}需逐筆完成，並填寫${type === '電訪' ? '電訪時間與聯繫對象' : '家訪時間'}。</div>` : ''}
     <div class="toolbar" style="margin-bottom:8px">
-      <label class="chk"><input type="checkbox" id="gAll"> 全選</label>
+      ${NEEDS_VISIT_INFO.includes(type) ? '' : '<label class="chk"><input type="checkbox" id="gAll"> 全選</label>'}
       <label class="chk"><input type="checkbox" id="gShowDone" ${gShowDone ? 'checked' : ''}> 顯示已完成</label>
     </div>
     ${list.length ? list.map(e => {
       const tw = twinOf(e);
       return `<div class="g-row ${e.status === '已完成' ? 'g-done' : ''}">
-        ${isOpen(e) ? `<input type="checkbox" class="gSel" value="${e.id}">` : '<span class="g-check">✓</span>'}
+        ${isOpen(e) ? (NEEDS_VISIT_INFO.includes(e.type) ? '<span class="g-check">○</span>' : `<input type="checkbox" class="gSel" value="${e.id}">`) : '<span class="g-check">✓</span>'}
         <div class="g-main" data-open-event="${e.id}">
           <div><b>${esc(e.title.split('｜')[1] || e.caseCode || e.title)}</b> ${caseChip(e)}</div>
-          <div class="muted small">${dateText(e)} · 期限 ${md(e.dueDate)} · ${e.code}${e.doneDate ? ` · 完成 ${md(e.doneDate)}` : ''}${tw ? ` · ${tw.type}：${tw.status === '已完成' ? '✓ 已完成' : '未完成'}` : ''}</div>
+          <div class="muted small">${dateText(e)} · 期限 ${md(e.dueDate)} · ${e.code}${e.doneDate ? ` · 完成 ${md(e.doneDate)}` : ''}${visitInfo(e) ? ` · <b class="vinfo">${esc(visitInfo(e))}</b>` : ''}${tw ? ` · ${tw.type}：${tw.status === '已完成' ? '✓ 已完成' : '未完成'}` : ''}</div>
         </div>
         <div class="g-side">${statusBadges(e)}${isOpen(e) ? ` <button data-done="${e.id}">完成</button>` : ''}</div>
       </div>`; }).join('') : '<p class="empty">全部完成了 🎉</p>'}`;
+  $('#gDoneSel').classList.toggle('hidden', NEEDS_VISIT_INFO.includes(type));
   if (!$('#groupDlg').open) $('#groupDlg').showModal();
 }
 async function doneSelected() {
-  const ids = $$('#groupBody .gSel:checked').map(i => i.value);
+  const ids = $$('#groupBody .gSel:checked').map(i => i.value).filter(id => !NEEDS_VISIT_INFO.includes((byId(id) || {}).type));
   if (!ids.length) return toast('請先勾選要完成的項目');
   for (const id of ids) { const e = byId(id); if (e && isOpen(e)) await applyChange(e, { status: '已完成' }, '批次標記完成'); }
   toast(`已完成 ${ids.length} 筆`);
@@ -897,13 +1082,13 @@ function textMatchEvent(e, q) {
   const dq = parseDateQuery(q);
   if (dq) return Object.keys(DATE_KEYS).some(k => dateHit(e[k], dq));
   const t = lc(q);
-  return [e.code, e.title, e.caseCode, e.note, e.source, e.assigner, e.changeReason].some(v => lc(v).includes(t));
+  return [e.code, e.title, e.caseCode, e.note, e.source, e.assigner, e.changeReason, ...(e.leaveItems || []).flatMap(i => [i.client, i.sub])].some(v => lc(v).includes(t));
 }
 function eventsTable() {
   const f = filters.events;
   const list = events.filter(e =>
-    (!f.type || e.type === f.type) && (!f.status || e.status === f.status) &&
-    (!f.text || textMatchEvent(e, f.text.trim())) && (!f.needs || alertInfo(e).length)
+    (!f.type || e.type === f.type) && (f.status ? e.status === f.status : e.status !== '已作廢') &&   // 已作廢只在狀態選「已作廢」時顯示
+    (!f.text || textMatchEvent(e, f.text.trim())) && (!f.needs || alertInfo(e).some(i => !i.early))
   ).sort(desc);
   if (!list.length) return '<p class="empty">沒有符合的事件</p>';
   return `<p class="muted">共 ${list.length} 筆（依事件日期由新到舊）</p>
@@ -937,7 +1122,7 @@ function eviTable() {
 function assignTable() {
   const m = filters.assign;
   const list = events.filter(e => e.type === '交辦').filter(e =>
-    m === 'all' ? true : m === 'open' ? isOpen(e) : m === 'unconf' ? (!e.confirmed && e.status !== '已作廢') : alertInfo(e).some(i => i.lvl === 'over')
+    m === 'all' ? e.status !== '已作廢' : m === 'open' ? isOpen(e) : m === 'unconf' ? (!e.confirmed && e.status !== '已作廢') : alertInfo(e).some(i => i.lvl === 'over')
   ).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
   if (!list.length) return '<p class="empty">沒有符合的交辦事項</p>';
   return `<div class="table-wrap"><table><thead><tr>
@@ -953,7 +1138,7 @@ function assignTable() {
 function caseGroups() {
   const t = lc(filters.caseText.trim());
   const groups = new Map();
-  events.filter(e => e.caseCode && lc(e.caseCode).includes(t)).forEach(e => {
+  events.filter(e => e.caseCode && e.status !== '已作廢' && lc(e.caseCode).includes(t)).forEach(e => {
     const k = e.caseCode.toUpperCase();
     if (!groups.has(k)) groups.set(k, { name: e.caseCode, list: [] });
     groups.get(k).list.push(e);
@@ -961,7 +1146,7 @@ function caseGroups() {
   if (!groups.size) return '<p class="empty">沒有個案資料。新增事件時填寫「個案代碼」即會出現在這裡。</p>';
   return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name)).map(g => {
     const list = g.list.sort(desc);
-    const svc = list.filter(e => e.type === '個案服務' && e.status !== '已作廢');
+    const svc = list.filter(e => ['個案服務', '家訪', '電訪'].includes(e.type) && e.status !== '已作廢');
     const past = svc.filter(e => e.date <= todayStr), future = svc.filter(e => e.date > todayStr).sort(asc);
     return `<div class="group">
       <div class="group-head"><h3>${esc(g.name)}</h3>
@@ -980,7 +1165,7 @@ function caseGroups() {
 /* ================= 簽約個案：自動排程家訪／電訪 ================= */
 const VISIT_PATTERN = ['家訪', '電訪', '電訪'];   // 簽約當月家訪 → 下月電訪 → 再下月電訪 → 下月家訪…（每 3 個月循環）
 let contracts = [];
-const TAB_ORDER = ['calendar', 'contracts', 'events', 'evidence', 'assign', 'case', 'log', 'changes'];
+const TAB_ORDER = ['calendar', 'contracts', 'roster', 'events', 'evidence', 'assign', 'case', 'log', 'changes'];
 const ymOf = d => d.slice(0, 7);
 const ymAdd = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad(m)}`; };
 const monthEnd = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad(new Date(y, m, 0).getDate())}`; };
@@ -1093,7 +1278,7 @@ function contractCard(c) {
   const months = [...new Set(vs.map(e => e.seq))].map(seq => {
     const v = vs.find(e => e.seq === seq && !e.type.endsWith('紀錄')), r = vs.find(e => e.seq === seq && e.type.endsWith('紀錄'));
     return { seq, v, r, ym: ymOf((v || r).dueDate) };
-  });
+  }).filter(m => [m.v, m.r].some(e => e && e.status !== '已作廢'));   // 整個月都作廢就不顯示
   const ok = e => !e || e.status === '已完成' || e.status === '已作廢';
   const doneM = months.filter(m => ok(m.v) && ok(m.r) && [m.v, m.r].some(e => e && e.status === '已完成')).length;
   const validM = months.filter(m => [m.v, m.r].some(e => e && e.status !== '已作廢')).length;
@@ -1158,17 +1343,305 @@ function contractsHTML() {
   </div>`;
 }
 
+/* ================= 排班表與居服員休假／代班 ================= */
+let roster = { caregivers: [], entries: [] };   // caregivers:[{id,name}]  entries:[{id,cgId,client,caseCode,time,days:[0-6]}]
+const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const dow = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).getDay(); };
+const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number); return ymd(new Date(y, m - 1, dd + n)); };
+async function saveRoster() { await dbPut('meta', { key: 'roster', caregivers: roster.caregivers, entries: roster.entries }); }
+const cgById = id => roster.caregivers.find(c => c.id === id);
+const cgByName = n => roster.caregivers.find(c => lc(c.name) === lc(n.trim()));
+async function ensureCaregiver(name) {
+  let cg = cgByName(name);
+  if (!cg) { cg = { id: uid(), name: name.trim() }; roster.caregivers.push(cg); await saveRoster(); }
+  return cg;
+}
+const rosterFor = (cgId, d) => roster.entries.filter(en => en.cgId === cgId && en.days.includes(dow(d))).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+const leaveText = i => i.result === '代班' ? `已由 ${i.sub} 代班` : i.result === '個案請假' ? '個案請假完成' : '（待處理）';
+const leavesOn = d => events.filter(e => e.type === '居服員休假' && e.date === d && e.status !== '已作廢');
+function leaveStatus(e) {
+  if (e.status === '已作廢') return;
+  const t = e.leaveItems.length, k = e.leaveItems.filter(i => i.done).length;
+  e.status = k === t ? '已完成' : k ? '處理中' : '待處理';
+  if (e.status === '已完成' && !e.doneDate) e.doneDate = todayStr;
+  if (e.status !== '已完成') e.doneDate = '';
+}
+async function leaveChange(e, changes, note) {
+  const before = e.status;
+  leaveStatus(e);
+  if (before !== e.status) changes.push({ field: '狀態', from: before, to: e.status });
+  e.updatedAt = Date.now();
+  e.history.push({ at: nowISO(), action: '修改', changes, note: note || '' });
+  await dbPut('events', e);
+}
+function refreshDatalistsLeave() {
+  $('#cgList').innerHTML = roster.caregivers.map(c => `<option value="${esc(c.name)}">`).join('');
+  const names = new Set([...contracts.map(c => c.name), ...roster.entries.map(e => e.client)]);
+  $('#clientList').innerHTML = [...names].filter(Boolean).map(n => `<option value="${esc(n)}">`).join('');
+}
+
+/* 建立休假（可連休多天，每天一筆） */
+async function createLeave({ cgName, from, to, notice, note }) {
+  const cg = await ensureCaregiver(cgName);
+  const end = to && to > from ? to : from;
+  const codes = events.map(e => e.code), made = [], skipped = [];
+  for (let d = from; d <= end; d = addDays(d, 1)) {
+    if (events.some(e => e.type === '居服員休假' && e.caregiverId === cg.id && e.date === d && e.status !== '已作廢')) { skipped.push(d); continue; }
+    const items = rosterFor(cg.id, d).map(en => ({ id: uid(), client: en.client, caseCode: en.caseCode || '', time: en.time || '', rosterId: en.id, done: false, result: '', sub: '' }));
+    const e = Object.assign(blankEvent(), {
+      type: '居服員休假', title: `居服員休假｜${cg.name}`, date: d, noticeDate: notice || todayStr, recordDate: todayStr,
+      caregiverId: cg.id, caregiverName: cg.name, leaveItems: items, note: note || ''
+    });
+    leaveStatus(e);
+    e.code = nextCode('EVT', todayStr, codes); codes.push(e.code);
+    e.history = [{ at: nowISO(), action: '建立', changes: [], note: `${cg.name} ${md(d)} 休假，從排班表帶入 ${items.length} 位個案` }];
+    await dbPut('events', e); events.push(e); made.push(e);
+  }
+  return { made, skipped };
+}
+
+/* 行事曆上的休假卡片 */
+function leaveCard(e) {
+  const t = e.leaveItems.length, k = e.leaveItems.filter(i => i.done).length, done = e.status === '已完成';
+  return `<article class="card leave-card ${done ? 'lv-done' : 'lv-open'}" data-open-event="${e.id}">
+    <div class="card-top"><span class="g-icon">🧑‍⚕️</span><strong class="${done ? 'lv-strike' : ''}">${esc(e.caregiverName)} 居服員休假</strong>
+      <span class="lv-pill ${done ? 'ok' : ''}">${done ? '✓ 已處理完成' : '處理中'} ${k}/${t}</span>${alertInfo(e).filter(i => !i.early).map(badge).join('')}</div>
+    <div class="lv-mini">${e.leaveItems.map(i => `<div class="${i.done ? 'ok' : 'todo'}">${i.done ? '✓' : '○'} ${esc(i.client)} — ${esc(leaveText(i))}</div>`).join('') || '<div class="muted">當天沒有排定個案</div>'}</div>
+    <div class="card-meta"><span class="code">${e.code}</span><span class="muted">通知 ${md(e.noticeDate)}</span></div>
+  </article>`;
+}
+
+/* 休假處理清單視窗 */
+let currentLeaveId = null;
+const choosing = new Map();   // itemId -> 預選結果
+function openLeave(id) {
+  const e = byId(id); if (!e) return;
+  currentLeaveId = id;
+  const t = e.leaveItems.length, k = e.leaveItems.filter(i => i.done).length, done = e.status === '已完成';
+  const pct = t ? Math.round(k / t * 100) : 100;
+  refreshDatalistsLeave();
+  const row = i => {
+    const ch = choosing.get(i.id);
+    return `<div class="lv-row ${i.done ? 'done' : ''}">
+      <input type="checkbox" data-lv-toggle="${i.id}" ${i.done ? 'checked' : ''} title="${i.done ? '取消處理結果' : '標記已處理'}">
+      <div class="lv-main"><b>${esc(i.client)}</b> ${i.time ? `<span class="muted">${esc(i.time)}</span>` : ''} ${i.caseCode ? `<span class="chip case">${esc(i.caseCode)}</span>` : ''}</div>
+      <div class="lv-result ${i.done ? (i.result === '代班' ? 'sub' : 'ok') : 'todo'}">${esc(leaveText(i))}${i.done ? ` <a href="#" data-lv-edit="${i.id}">修改</a>` : ''}</div>
+      <button class="lv-del" data-lv-del="${i.id}" title="從清單移除">×</button>
+      ${ch ? `<div class="lv-chooser">
+        <span class="muted">處理結果：</span>
+        <label class="chk"><input type="radio" name="r-${i.id}" value="個案請假" ${ch.result !== '代班' ? 'checked' : ''}> 個案請假完成</label>
+        <label class="chk"><input type="radio" name="r-${i.id}" value="代班" ${ch.result === '代班' ? 'checked' : ''}> 已安排代班</label>
+        <input class="lv-sub" list="cgList" placeholder="代班居服員姓名" value="${esc(ch.sub || '')}">
+        <button class="primary" data-lv-ok="${i.id}">確定</button><button data-lv-cancel="${i.id}">取消</button>
+      </div>` : ''}
+    </div>`;
+  };
+  $('#leaveBody').innerHTML = `
+    ${ruleBanner(eventRuleHits(e))}
+    <div class="card-meta" style="margin:0"><span class="code">${e.code}</span>${alertInfo(e).filter(i => !i.early).map(badge).join('')}</div>
+    <h3 class="detail-title" tabindex="-1" autofocus style="outline:none">🧑‍⚕️ ${esc(e.caregiverName)} 居服員休假</h3>
+    <div class="grid2">
+      <div class="field"><label>休假日期</label><input type="date" id="lvDate" value="${e.date}"></div>
+      <div class="field"><label>得知／通知日期</label><input type="date" id="lvNotice" value="${e.noticeDate}"></div>
+    </div>
+    <div class="lv-status ${done ? 'ok' : ''}">整體狀態：<b>${done ? '已處理完成' : '處理中'} ${k}/${t}</b>${!done && t ? `　還有 ${t - k} 位個案待處理` : ''}
+      <div class="lv-bar"><i style="width:${pct}%"></i></div></div>
+    <div class="lv-list">${e.leaveItems.map(row).join('') || '<p class="muted">排班表中沒有這位居服員當天的個案。可以在下方手動新增，或先到「排班表」登錄後按「從排班表重新帶入」。</p>'}</div>
+    <div class="lv-add">
+      <input id="lvClient" list="clientList" placeholder="手動新增個案姓名">
+      <input id="lvTime" placeholder="時間（選填）">
+      <button id="lvAddBtn">＋ 新增</button>
+    </div>
+    <div class="field" style="margin-top:12px"><label>備註</label><textarea id="lvNote" style="min-height:60px">${esc(e.note)}</textarea></div>
+    <details><summary class="muted">變更紀錄（${e.history.length}）</summary>
+      <ol class="hist" reversed>${[...e.history].reverse().map(h => `<li><span class="muted">${fmtTime(h.at)}</span> <b>${esc(h.action)}</b>${h.note ? ` — ${esc(h.note)}` : ''}
+        ${h.changes && h.changes.length ? `<ul>${h.changes.map(c => `<li>${esc(c.field)}：<s>${esc(c.from)}</s> → ${esc(c.to)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></details>`;
+  if (!$('#leaveDlg').open) $('#leaveDlg').showModal();
+}
+async function leaveItemSet(itemId, result, sub) {
+  const e = byId(currentLeaveId), i = e && e.leaveItems.find(x => x.id === itemId); if (!i) return;
+  const from = leaveText(i);
+  Object.assign(i, { done: !!result, result: result || '', sub: result === '代班' ? sub : '', at: result ? nowISO() : '' });
+  choosing.delete(itemId);
+  await leaveChange(e, [{ field: `個案 ${i.client}`, from, to: leaveText(i) }]);
+  refresh();
+  if (e.status === '已完成') toast(`${e.caregiverName} ${md(e.date)} 的休假已全部處理完成 ✓`);
+}
+async function leaveClick(t) {
+  let el;
+  const e = byId(currentLeaveId); if (!e) return false;
+  if ((el = t.closest('[data-lv-toggle]'))) {
+    const i = e.leaveItems.find(x => x.id === el.dataset.lvToggle);
+    if (i.done) { if (confirm(`取消「${i.client}」的處理結果（${leaveText(i)}）？`)) await leaveItemSet(i.id, ''); else openLeave(e.id); }
+    else { choosing.set(i.id, { result: '個案請假', sub: '' }); openLeave(e.id); }
+    return true;
+  }
+  if ((el = t.closest('[data-lv-edit]'))) { const i = e.leaveItems.find(x => x.id === el.dataset.lvEdit); choosing.set(i.id, { result: i.result, sub: i.sub }); openLeave(e.id); return true; }
+  if ((el = t.closest('[data-lv-cancel]'))) { choosing.delete(el.dataset.lvCancel); openLeave(e.id); return true; }
+  if ((el = t.closest('[data-lv-ok]'))) {
+    const box = el.closest('.lv-row'), result = box.querySelector(`input[name="r-${el.dataset.lvOk}"]:checked`).value, sub = box.querySelector('.lv-sub').value.trim();
+    if (result === '代班' && !sub) { toast('請填寫代班居服員'); box.querySelector('.lv-sub').focus(); return true; }
+    if (result === '代班' && sub && !cgByName(sub)) await ensureCaregiver(sub);
+    await leaveItemSet(el.dataset.lvOk, result, sub); return true;
+  }
+  if ((el = t.closest('[data-lv-del]'))) {
+    const i = e.leaveItems.find(x => x.id === el.dataset.lvDel);
+    if (!confirm(`從這次休假清單移除「${i.client}」？`)) return true;
+    e.leaveItems = e.leaveItems.filter(x => x.id !== i.id);
+    await leaveChange(e, [{ field: '個案清單', from: i.client, to: '已移除' }]); refresh(); return true;
+  }
+  if (t.id === 'lvAddBtn') {
+    const client = $('#lvClient').value.trim(); if (!client) { toast('請輸入個案姓名'); return true; }
+    e.leaveItems.push({ id: uid(), client, caseCode: '', time: $('#lvTime').value.trim(), rosterId: '', done: false, result: '', sub: '' });
+    await leaveChange(e, [{ field: '個案清單', from: '', to: `新增 ${client}` }]); refresh(); return true;
+  }
+  return false;
+}
+async function leaveFromRoster() {
+  const e = byId(currentLeaveId); if (!e) return;
+  const have = new Set(e.leaveItems.map(i => i.rosterId).filter(Boolean));
+  const add = rosterFor(e.caregiverId, e.date).filter(en => !have.has(en.id));
+  if (!add.length) return toast('排班表中沒有新的個案可帶入');
+  add.forEach(en => e.leaveItems.push({ id: uid(), client: en.client, caseCode: en.caseCode || '', time: en.time || '', rosterId: en.id, done: false, result: '', sub: '' }));
+  await leaveChange(e, [{ field: '個案清單', from: '', to: '從排班表帶入 ' + add.map(x => x.client).join('、') }]);
+  refresh(); toast(`已帶入 ${add.length} 位個案`);
+}
+
+/* 登記休假視窗 */
+function openLeaveNew(preset = {}) {
+  refreshDatalistsLeave();
+  $('#lnCg').value = preset.cgName || ''; $('#lnFrom').value = preset.date || selected; $('#lnTo').value = '';
+  $('#lnNotice').value = todayStr; $('#lnNote').value = '';
+  leavePreview(); $('#leaveNewDlg').showModal();
+}
+function leavePreview() {
+  const cg = cgByName($('#lnCg').value || ''), from = $('#lnFrom').value, to = $('#lnTo').value;
+  if (!$('#lnCg').value.trim() || !from) { $('#lnPreview').innerHTML = '<p class="muted">選擇居服員和日期後，會列出當天排定的個案。</p>'; return; }
+  const days = []; for (let d = from; d <= (to && to > from ? to : from) && days.length < 31; d = addDays(d, 1)) days.push(d);
+  $('#lnPreview').innerHTML = `<div class="rule-box" style="background:#f7faf8;border-color:#cfe3da"><b>將帶入的個案</b>${days.map(d => {
+    const list = cg ? rosterFor(cg.id, d) : [];
+    return `<div style="margin-top:6px"><b>${md(d)}（${weekday(d)}）</b>：${list.length ? list.map(en => `${esc(en.client)}${en.time ? `<span class="muted">（${esc(en.time)}）</span>` : ''}`).join('、') : '<span class="muted">排班表中沒有個案（建立後可手動新增）</span>'}</div>`;
+  }).join('')}${cg ? '' : '<div class="muted" style="margin-top:6px">這是新的居服員，會一併加入排班表。</div>'}</div>`;
+}
+async function saveLeaveNew() {
+  const cgName = $('#lnCg').value.trim(), from = $('#lnFrom').value;
+  if (!cgName || !from) return toast('請填寫居服員和休假日期');
+  const { made, skipped } = await createLeave({ cgName, from, to: $('#lnTo').value, notice: $('#lnNotice').value, note: $('#lnNote').value.trim() });
+  $('#leaveNewDlg').close();
+  selected = from; const [y, m] = from.split('-').map(Number); viewY = y; viewM = m - 1;
+  render();
+  toast(`已建立 ${made.length} 天休假${skipped.length ? `（${skipped.map(md).join('、')} 已有紀錄，略過）` : ''}`);
+  if (made.length === 1) openLeave(made[0].id);
+}
+
+/* 休假前 3 天仍未處理：每天第一次打開時彈出提醒 */
+function leaveUrgent() {
+  return events.filter(e => e.type === '居服員休假' && isOpen(e) && diffDays(e.date, todayStr) <= SOON_DAYS).sort(asc);
+}
+function leavePopup(force) {
+  const list = leaveUrgent();
+  if (!list.length) return;
+  let last = ''; try { last = localStorage.getItem('pc-leavepop') || ''; } catch {}
+  if (!force && last === todayStr) return;
+  $('#popBody').innerHTML = `<h3 style="margin-top:0;color:#b86e00">⏰ 居服員休假代班尚未處理完</h3>
+    ${list.map(e => { const d = diffDays(e.date, todayStr), left = e.leaveItems.filter(i => !i.done);
+      return `<div class="rule-box" style="background:#fff8ec;border-color:#f0c27a">
+        <b>${esc(e.caregiverName)}</b>　${md(e.date)}（${weekday(e.date)}）<span class="badge b-leave">${d < 0 ? `已過 ${-d} 天` : d === 0 ? '就是今天' : `剩 ${d} 天`}</span>
+        <div class="muted" style="margin:4px 0">未處理 ${left.length}/${e.leaveItems.length}：${left.map(i => esc(i.client)).join('、')}</div>
+        <button class="primary" data-pop-open="${e.id}">前往處理</button></div>`; }).join('')}`;
+  $('#popDlg').showModal();
+  try { localStorage.setItem('pc-leavepop', todayStr); } catch {}
+}
+
+/* 排班表分頁 */
+function rosterHTML() {
+  const d = filters.rosterDate || selected, wd = dow(d);
+  const leaves = leavesOn(d);
+  const subsFor = name => leaves.flatMap(e => e.leaveItems.filter(i => i.done && i.result === '代班' && lc(i.sub) === lc(name)).map(i => ({ i, from: e.caregiverName })));
+  const names = new Set(roster.caregivers.map(c => lc(c.name)));
+  const extraSubs = [...new Set(leaves.flatMap(e => e.leaveItems.filter(i => i.result === '代班' && !names.has(lc(i.sub))).map(i => i.sub)))];
+  const block = (name, cg) => {
+    const items = cg ? rosterFor(cg.id, d) : [], lv = cg && leaves.find(e => e.caregiverId === cg.id), subs = subsFor(name);
+    if (!items.length && !subs.length && !lv) return '';
+    return `<div class="ro-cg ${lv ? 'on-leave' : ''}">
+      <div class="ro-head"><b>${esc(name)}</b>${lv ? `<span class="lv-pill ${lv.status === '已完成' ? 'ok' : ''}">休假</span><a href="#" data-open-event="${lv.id}">代班處理 ${lv.leaveItems.filter(i => i.done).length}/${lv.leaveItems.length} →</a>` : ''}</div>
+      <ul class="ro-list">
+        ${items.map(en => { const li = lv && lv.leaveItems.find(i => i.rosterId === en.id);
+          return `<li class="${lv ? 'gone' : ''}"><span class="muted">${esc(en.time || '')}</span> ${esc(en.client)}${lv ? ` <span class="lv-result ${li && li.done ? (li.result === '代班' ? 'sub' : 'ok') : 'todo'}">${li ? esc(leaveText(li)) : '（未列入休假清單）'}</span>` : ''}</li>`; }).join('')}
+        ${subs.map(({ i, from }) => `<li class="ro-sub"><span class="muted">${esc(i.time || '')}</span> ${esc(i.client)} <span class="chip t-asg">代 ${esc(from)}</span></li>`).join('')}
+      </ul></div>`;
+  };
+  const dayBlocks = roster.caregivers.map(c => block(c.name, c)).join('') + extraSubs.map(n => block(n, null)).join('');
+  const dayChips = en => WD_ORDER.map(w => `<span class="wdchip ${en.days.includes(w) ? 'on' : ''}">${WEEK[w]}</span>`).join('');
+  return `<div class="layout">
+    <section class="panel">
+      <div class="day-head"><h2>每日排班</h2><input type="date" id="rosterDate" value="${d}" style="width:auto"></div>
+      <div class="muted" style="margin-bottom:8px">${md(d)}（${weekday(d)}）${leaves.length ? `・休假 ${leaves.length} 人` : ''}</div>
+      ${dayBlocks || '<p class="empty">這天沒有排班。請先在右側登錄居服員的每週排班。</p>'}
+      <button style="margin-top:10px" data-new-leave="">🧑‍⚕️ 登記居服員休假</button>
+    </section>
+    <section class="panel">
+      <h2>居服員與每週排班</h2>
+      <div style="display:flex;gap:8px;margin:12px 0"><input id="rCgName" placeholder="新增居服員姓名"><button class="primary" id="rAddCg">新增</button></div>
+      ${roster.caregivers.map(cg => { const ens = roster.entries.filter(en => en.cgId === cg.id).sort((a, b) => (WD_ORDER.indexOf(a.days[0]) - WD_ORDER.indexOf(b.days[0])) || (a.time || '').localeCompare(b.time || ''));
+        return `<div class="ro-card" data-cg="${cg.id}">
+          <div class="ro-head"><b>${esc(cg.name)}</b><span class="muted">${ens.length} 位固定個案</span>
+            <button data-new-leave="${esc(cg.name)}" class="small">登記休假</button>${ens.length ? '' : `<button class="small danger" data-r-del-cg="${cg.id}">刪除</button>`}</div>
+          ${ens.map(en => `<div class="ro-entry"><div class="ro-days">${dayChips(en)}</div><span class="muted">${esc(en.time || '')}</span> <b>${esc(en.client)}</b>${en.caseCode ? ` <span class="chip case">${esc(en.caseCode)}</span>` : ''}<button class="lv-del" data-r-del-entry="${en.id}" title="刪除">×</button></div>`).join('')}
+          <div class="ro-add">
+            <div class="ro-days pick">${WD_ORDER.map(w => `<label><input type="checkbox" class="reDay" value="${w}">${WEEK[w]}</label>`).join('')}</div>
+            <input class="reClient" list="clientList" placeholder="個案姓名">
+            <input class="reTime" placeholder="時間，如 09:00-11:00">
+            <button data-r-add-entry="${cg.id}">＋ 加入</button>
+          </div></div>`; }).join('') || '<p class="muted">還沒有居服員。</p>'}
+    </section>
+  </div>`;
+}
+async function rosterClick(t) {
+  let el;
+  if (t.id === 'rAddCg') { const n = $('#rCgName').value.trim(); if (!n) return true; if (cgByName(n)) { toast('已有這位居服員'); return true; } await ensureCaregiver(n); render(); return true; }
+  if ((el = t.closest('[data-r-del-cg]'))) { roster.caregivers = roster.caregivers.filter(c => c.id !== el.dataset.rDelCg); await saveRoster(); render(); return true; }
+  if ((el = t.closest('[data-r-del-entry]'))) { const en = roster.entries.find(x => x.id === el.dataset.rDelEntry); if (confirm(`刪除「${en.client}」的固定排班？`)) { roster.entries = roster.entries.filter(x => x !== en); await saveRoster(); render(); } return true; }
+  if ((el = t.closest('[data-r-add-entry]'))) {
+    const card = el.closest('.ro-card'), days = [...card.querySelectorAll('.reDay:checked')].map(c => +c.value);
+    const client = card.querySelector('.reClient').value.trim();
+    if (!client || !days.length) { toast('請填個案姓名並勾選星期'); return true; }
+    roster.entries.push({ id: uid(), cgId: el.dataset.rAddEntry, client, caseCode: (contracts.find(c => c.name === client) || {}).code || '', time: card.querySelector('.reTime').value.trim(), days });
+    await saveRoster(); render(); toast(`已加入 ${client}`); return true;
+  }
+  if ((el = t.closest('[data-new-leave]'))) { openLeaveNew({ cgName: el.dataset.newLeave, date: view === 'roster' ? (filters.rosterDate || selected) : selected }); return true; }
+  if ((el = t.closest('[data-pop-open]'))) { $('#popDlg').close(); openLeave(el.dataset.popOpen); return true; }
+  return false;
+}
+
 /* ================= 每日工作日誌 ================= */
+/* 當日彙整：簽約個案的建立／結案／重新開啟各合併成一行，訪視完成依類型合併，已作廢不列出 */
 function dayActivity(d) {
-  const created = events.filter(e => e.history.some(h => h.action === '建立' && ymd(new Date(h.at)) === d));
-  const changed = events.filter(e => e.history.some(h => h.action !== '建立' && ymd(new Date(h.at)) === d));
-  const onDay = events.filter(e => e.date === d).sort(asc);
-  return { created, changed, onDay };
+  const groups = new Map(), used = new Set();
+  const add = (label, verb, e) => { if (!groups.has(label)) groups.set(label, { verb, ids: new Set() }); groups.get(label).ids.add(e.id); used.add(e.id); };
+  events.forEach(e => e.history.forEach(h => {
+    if (ymd(new Date(h.at)) !== d) return;
+    const note = h.note || ''; let m;
+    if ((m = note.match(/^個案「(.+)」結案$/))) add(`簽約個案「${m[1]}」結案`, '作廢', e);
+    else if ((m = note.match(/^個案「(.+)」重新開啟/))) add(`簽約個案「${m[1]}」重新開啟`, '恢復', e);
+    else if (h.action === '建立' && (m = note.match(/^簽約個案「(.+)」自動排程$/))) add(`簽約個案「${m[1]}」建立`, '自動排程', e);
+    else if (h.action === '建立' && /補建紀錄/.test(note)) add('系統補建紀錄事件', '補建', e);
+    else if (/^補建個案：建檔前已完成$/.test(note)) add('補建個案：過去月份標記完成', '標記', e);
+  }));
+  const summary = [...groups].map(([label, g]) => `${label}（${g.verb} ${g.ids.size} 項）`);
+  // 當天完成的家訪／電訪／紀錄，依類型合併
+  const doneVisits = VISIT_TYPES.map(t => [t, events.filter(e => e.type === t && e.status === '已完成' && e.doneDate === d)]).filter(([, a]) => a.length);
+  doneVisits.forEach(([t, a]) => { summary.push(`${t}完成 ${a.length} 人：${a.map(e => (e.title.split('｜')[1] || e.caseCode) + (e.visitTime ? `（${e.visitTime}${e.contactType ? '，' + e.contactType + (e.contactNote ? '：' + e.contactNote : '') : ''}）` : '')).join('、')}`); a.forEach(e => used.add(e.id)); });
+  const keep = e => e.status !== '已作廢' && !used.has(e.id) && !(e.floating && isOpen(e));
+  const created = events.filter(e => keep(e) && e.history.some(h => h.action === '建立' && ymd(new Date(h.at)) === d));
+  const changed = events.filter(e => keep(e) && e.history.some(h => h.action !== '建立' && ymd(new Date(h.at)) === d));
+  const onDay = events.filter(e => keep(e) && !e.floating && e.date === d).sort(asc);
+  return { created, changed, onDay, summary };
 }
 function logHTML() {
   const d = filters.logDate || selected;
   const log = logs.find(l => l.date === d);
-  const { created, changed, onDay } = dayActivity(d);
+  const { created, changed, onDay, summary } = dayActivity(d);
   const li = e => `<li>${evLink(e)} ${esc(e.title)} ${statusBadges(e)}</li>`;
   const recent = [...logs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
   return `<div class="layout">
@@ -1185,6 +1658,7 @@ function logHTML() {
     </section>
     <section class="panel">
       <h2>當日自動彙整</h2>
+      ${summary.length ? `<h3>當日摘要</h3><ul class="list-plain">${summary.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <h3>當天的事件（${onDay.length}）</h3>${onDay.length ? `<ul class="list-plain">${onDay.map(li).join('')}</ul>` : '<p class="muted">無</p>'}
       <h3>當天新增登錄（${created.length}）</h3>${created.length ? `<ul class="list-plain">${created.map(li).join('')}</ul>` : '<p class="muted">無</p>'}
       <h3>當天有異動（${changed.length}）</h3>${changed.length ? `<ul class="list-plain">${changed.map(li).join('')}</ul>` : '<p class="muted">無</p>'}
@@ -1205,11 +1679,12 @@ async function saveLog() {
 }
 function appendSummary() {
   const d = filters.logDate || selected;
-  const { created, changed, onDay } = dayActivity(d);
+  const { created, changed, onDay, summary } = dayActivity(d);
   const all = [...new Map([...onDay, ...created, ...changed].map(e => [e.id, e])).values()];
-  if (!all.length) return toast('這天沒有事件可帶入');
+  const lines = [...summary.map(t => `- ${t}`), ...all.map(e => `- [${e.code}] ${e.title}${e.caseCode && !e.title.includes(e.caseCode) ? `（${e.caseCode}）` : ''}：${e.status}`)];
+  if (!lines.length) return toast('這天沒有事件可帶入');
   const ta = $('#logText');
-  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + all.map(e => `- [${e.code}] ${e.title}${e.caseCode ? `（${e.caseCode}）` : ''}：${e.status}`).join('\n');
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
 }
 
 /* ================= 變更紀錄 ================= */
@@ -1265,6 +1740,7 @@ function searchHTML() {
       if (lc(e.code).includes(t)) add(e, '事件編號');
       if (lc(e.caseCode).includes(t)) add(e, '個案代碼');
       if ([e.title, e.note, e.changeReason, e.assigner, e.source].some(v => lc(v).includes(t))) add(e, '內容');
+      if ((e.leaveItems || []).some(i => lc(i.client).includes(t) || lc(i.sub).includes(t))) add(e, '休假個案／代班');
     });
     evidence.forEach(x => {
       if (lc(x.code).includes(t)) add(byId(x.eventId), `證據 ${x.code}`);
@@ -1275,7 +1751,7 @@ function searchHTML() {
   // 截圖裡辨識出的文字也能搜尋（例如截圖中寫的「1/20」或「外勞」）
   const nq = normKw(q);
   if (nq) evidence.forEach(x => { if (x.ocr && x.ocr.status === 'done' && normKw(x.ocr.text).includes(nq)) add(byId(x.eventId), `截圖文字 ${x.code}`); });
-  const list = [...hits.keys()].map(byId).filter(Boolean).sort((a, b) => {
+  const list = [...hits.keys()].map(byId).filter(e => e && (e.status !== '已作廢' || lc(e.code) === lc(q))).sort((a, b) => {
     const pa = dq ? !dateHit(a.date, dq) : 0, pb = dq ? !dateHit(b.date, dq) : 0;
     return pa - pb || desc(a, b);
   });
@@ -1292,14 +1768,17 @@ function searchHTML() {
 function openEvent(id) {
   const e = byId(id);
   if (!e) return;
+  if (e.type === '居服員休假') return openLeave(id);
   currentEventId = id;
   if ($('#eviDlg').open) $('#eviDlg').close();
   const parent = e.parentId && byId(e.parentId), kids = childrenOf(e), evs = eviOf(e), chain = chainOf(e);
   const chainIds = new Set(chain.map(c => c.e.id));
-  const sameCase = e.caseCode ? events.filter(x => !chainIds.has(x.id) && lc(x.caseCode) === lc(e.caseCode)).sort(desc) : [];
+  const sameCase = e.caseCode ? events.filter(x => !chainIds.has(x.id) && x.status !== '已作廢' && lc(x.caseCode) === lc(e.caseCode)).sort(desc) : [];
   const kv = [
     e.floating ? ['訪視期間', `${ymLabel(ymOf(e.dueDate))}內完成（期限 ${md(e.dueDate)}）`] : [e.type === '個案服務' ? '服務日期' : '事件日期', `${md(e.date)}（${weekday(e.date)}）${e.time ? ' ' + e.time : ''}`],
     ['完成日期', e.doneDate ? md(e.doneDate) : ''],
+    [e.type === '電訪' ? '電訪時間' : '家訪時間', e.visitDate ? `${md(e.visitDate)}（${weekday(e.visitDate)}）${e.visitTime}${e.visitEnd ? '–' + e.visitEnd : ''}` : ''],
+    ['聯繫對象', e.contactType ? esc(e.contactType + (e.contactNote ? `（${e.contactNote}）` : '')) : ''],
     ['對應事件', (tw => tw ? `${evLink(tw)} ${esc(tw.type)}：${tw.status === '已完成' ? '✓ 已完成' : esc(tw.status)}` : '')(twinOf(e))],
     ['個案代碼', esc(e.caseCode)],
     ['異動原因', esc(e.changeReason)],
@@ -1415,6 +1894,8 @@ function openEditor(e, preset = {}) {
   $('#fConfirmed').checked = !!d.confirmed; $('#fConfirmedDate').value = d.confirmedDate;
   $('#fNotice').value = d.noticeDate; $('#fSource').value = d.source; $('#fRecord').value = d.recordDate;
   $('#fDue').value = d.dueDate; $('#fStatus').value = d.status; $('#fNote').value = d.note;
+  $('#fVisitDate').value = d.visitDate || ''; $('#fVisitTime').value = d.visitTime || ''; $('#fVisitEnd').value = d.visitEnd || '';
+  $('#fContact').value = d.contactType || ''; $('#fContactNote').value = d.contactNote || '';
   $('#fChangeNote').value = '';
   form.classList.toggle('editing', !!e);
   $('#evRows').innerHTML = '';
@@ -1523,6 +2004,15 @@ async function saveEditor(ev) {
     dueDate: v('#fDue'), status: v('#fStatus'), note: $('#fNote').value.trim()
   };
   if (!data.title || !data.date) return;
+  if (NEEDS_VISIT_INFO.includes(type)) {
+    Object.assign(data, { visitDate: v('#fVisitDate'), visitTime: v('#fVisitTime'), visitEnd: type === '家訪' ? v('#fVisitEnd') : '',
+      contactType: type === '電訪' ? v('#fContact') : '', contactNote: type === '電訪' ? v('#fContactNote') : '' });
+    if (data.status === '已完成') {
+      const miss = visitMissing(type, data);
+      if (miss) { alert(`${type}要改為「已完成」，請先填寫：${miss}`); $('#fVisitDate').closest('fieldset').scrollIntoView({ behavior: 'smooth' }); return; }
+      data.doneDate = data.visitDate;
+    }
+  }
   const pc = v('#fParent').split(/\s/)[0];
   data.parentId = '';
   if (pc) {
@@ -1581,7 +2071,11 @@ async function saveEditor(ev) {
 
 /* ================= 快速動作 ================= */
 async function confirmAssign(id) { const e = byId(id); if (e) { await applyChange(e, { confirmed: true, confirmedDate: todayStr }, '確認交辦'); refresh(); } }
-async function markDone(id) { const e = byId(id); if (e) { await applyChange(e, { status: '已完成' }, '標記完成'); refresh(); } }
+async function markDone(id) {
+  const e = byId(id); if (!e) return;
+  if (NEEDS_VISIT_INFO.includes(e.type)) return openVisitDone(e);   // 家訪／電訪必須填寫時間（電訪另填聯繫對象）
+  await applyChange(e, { status: '已完成' }, '標記完成'); refresh();
+}
 
 /* ================= 提醒 ================= */
 function notifyIfNeeded(force) {
@@ -1593,7 +2087,7 @@ function notifyIfNeeded(force) {
   const c = { over: 0, soon: 0, unconf: 0, daily: 0, rule: 0 };
   al.forEach(a => a.info.forEach(i => c[i.lvl] = (c[i.lvl] || 0) + 1));
   const ca = contractAlerts();
-  new Notification('行事曆提醒', { body: [c.rule && `⚠ 不可用BA碼 ${c.rule} 件`, ca.length && `簽約期到期 ${ca.length} 位`, c.over && `逾期 ${c.over} 件`, c.soon && `即將到期 ${c.soon} 件`, c.daily && `本月待完成 ${c.daily} 件`, c.unconf && `交辦未確認 ${c.unconf} 件`].filter(Boolean).join('、') });
+  new Notification('行事曆提醒', { body: [c.rule && `⚠ 不可用BA碼 ${c.rule} 件`, ca.length && `簽約期到期 ${ca.length} 位`, c.over && `逾期 ${c.over} 件`, c.soon && `即將到期 ${c.soon} 件`, c.leave && `居服員休假代班未處理 ${c.leave} 件`, c.daily && `本月待完成 ${c.daily} 件`, c.unconf && `交辦未確認 ${c.unconf} 件`].filter(Boolean).join('、') });
   try { localStorage.setItem('pc-notified', todayStr); } catch {}
 }
 /* 跨日自動更新：日期變了就切到新的一天／月份，並重新計算逾期 */
@@ -1604,7 +2098,7 @@ function tick() {
   const [oy, om] = old.split('-').map(Number);
   if (viewY === oy && viewM === om - 1) { const n = new Date(); viewY = n.getFullYear(); viewM = n.getMonth(); }
   if (selected === old) selected = t;
-  refresh(); notifyIfNeeded();
+  refresh(); notifyIfNeeded(); leavePopup();
 }
 let toastTimer;
 function toast(msg) {
@@ -1625,6 +2119,7 @@ async function loadKeywords() {
   const m = await P(store('meta').get('keywords')); keywords = m ? m.list : [];
   const r = await P(store('meta').get('rules')); if (r) rules = r.list;
   const c = await P(store('meta').get('contracts')); contracts = c ? c.list : [];
+  const ro = await P(store('meta').get('roster')); if (ro) roster = { caregivers: ro.caregivers || [], entries: ro.entries || [] };
 }
 async function saveKeywords() { await dbPut('meta', { key: 'keywords', list: keywords }); boxCache.clear(); softRefresh(); renderKwDlg(); }
 
@@ -1946,6 +2441,7 @@ function updateBadge() {
 }
 function softRefresh() {
   updateBadge();
+  if ($('#leaveDlg').open && currentLeaveId) { const st = $('#leaveBody').scrollTop; openLeave(currentLeaveId); $('#leaveBody').scrollTop = st; }
   const r = $('#results');
   if (view === 'search') render();
   else if (r && VIEWS[view] && VIEWS[view].results) r.innerHTML = VIEWS[view].results();
@@ -1961,7 +2457,7 @@ function softRefresh() {
 /* ================= 匯出／匯入 ================= */
 async function exportData() {
   const out = {
-    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts,
+    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts, roster,
     evidence: await Promise.all(evidence.map(async x => { const { blob, ...rest } = x; return { ...rest, data: blob ? await blobToDataURL(blob) : null }; }))
   };
   const a = document.createElement('a');
@@ -1989,6 +2485,11 @@ async function importData(file) {
     if (Array.isArray(data.keywords)) { data.keywords.forEach(k => { if (!keywords.some(x => normKw(x.text) === normKw(k.text))) keywords.push(k); }); await dbPut('meta', { key: 'keywords', list: keywords }); }
     if (Array.isArray(data.rules) && data.rules.length) { rules = data.rules; await dbPut('meta', { key: 'rules', list: rules }); }
     if (Array.isArray(data.contracts)) { data.contracts.forEach(c => { const i = contracts.findIndex(x => x.id === c.id); if (i >= 0) contracts[i] = c; else contracts.push(c); }); await saveContracts(); }
+    if (data.roster && data.roster.caregivers) {
+      data.roster.caregivers.forEach(c => { if (!roster.caregivers.some(x => x.id === c.id)) roster.caregivers.push(c); });
+      data.roster.entries.forEach(en => { if (!roster.entries.some(x => x.id === en.id)) roster.entries.push(en); });
+      await saveRoster();
+    }
     boxCache.clear();
     await loadAll();
     refresh();
@@ -2003,6 +2504,8 @@ const isDesktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches
 document.addEventListener('click', async ev => {
   const t = ev.target;
   let el;
+  if ($('#leaveDlg').open && t.closest('#leaveBody')) { if (t.closest('[data-lv-toggle]')) ev.preventDefault(); if (await leaveClick(t)) { ev.preventDefault(); return; } }
+  if (await rosterClick(t)) { ev.preventDefault(); return; }
   if ((el = t.closest('[data-tab]'))) return setView(el.dataset.tab);
   if ((el = t.closest('[data-cal]'))) {
     const a = el.dataset.cal;
@@ -2087,6 +2590,7 @@ function onFilter(ev) {
     case 'chgText': filters.changes.text = t.value; break;
     case 'cFltStatus': filters.contracts.status = t.value; render(); return;
     case 'cFltText': if (ev.type === 'change') { filters.contracts.text = t.value; render(); } return;
+    case 'rosterDate': if (ev.type === 'change' && t.value) { filters.rosterDate = t.value; render(); } return;
     case 'logDate': if (ev.type === 'change' && t.value) { filters.logDate = t.value; selected = t.value; render(); } return;
     default: return;
   }
@@ -2115,7 +2619,7 @@ $('#notifyBtn').onclick = async () => {
 };
 $('#newBtn').onclick = () => openEditor(null, { date: selected });
 
-fillSelect('#fType', TYPES); fillSelect('#fSource', SOURCES, '（未填）'); fillSelect('#fStatus', STATUSES);
+fillSelect('#fType', TYPES.filter(t => t !== '居服員休假')); fillSelect('#fSource', SOURCES, '（未填）'); fillSelect('#fStatus', STATUSES);
 $('#fType').addEventListener('change', () => { $('#editorForm').dataset.type = $('#fType').value; updateDateLabel(); });
 $('#fCase').addEventListener('input', updateCaseHint);
 $('#fConfirmed').addEventListener('change', () => { if ($('#fConfirmed').checked && !$('#fConfirmedDate').value) $('#fConfirmedDate').value = todayStr; });
@@ -2170,6 +2674,34 @@ $('#btnExport').onclick = exportData;
 $('#btnImport').onclick = () => $('#importFile').click();
 $('#importFile').addEventListener('change', ev => { if (ev.target.files[0]) importData(ev.target.files[0]); ev.target.value = ''; });
 
+$('#lvClose').onclick = () => { $('#leaveDlg').close(); currentLeaveId = null; choosing.clear(); };
+$('#lvRoster').onclick = leaveFromRoster;
+$('#lvVoid').onclick = async () => {
+  const e = byId(currentLeaveId);
+  if (!e || !confirm(`作廢 ${e.caregiverName} ${md(e.date)} 的休假紀錄？（例如休假取消）`)) return;
+  await applyChange(e, { status: '已作廢' }, '休假取消／作廢');
+  $('#leaveDlg').close(); currentLeaveId = null; refresh();
+};
+$('#leaveBody').addEventListener('change', async ev => {
+  const e = byId(currentLeaveId), t = ev.target; if (!e) return;
+  if (t.id === 'lvDate' && t.value && t.value !== e.date) {
+    if (events.some(x => x !== e && x.type === '居服員休假' && x.caregiverId === e.caregiverId && x.date === t.value && x.status !== '已作廢')) { toast('那天已有這位居服員的休假紀錄'); t.value = e.date; return; }
+    await applyChange(e, { date: t.value }, '修改休假日期'); toast('已改日期；如當天排班不同，可按「從排班表重新帶入」'); refresh();
+  }
+  if (t.id === 'lvNotice') { await applyChange(e, { noticeDate: t.value }, ''); refresh(); }
+  if (t.id === 'lvNote') { await applyChange(e, { note: t.value.trim() }, ''); }
+  if (t.name && t.name.startsWith('r-')) { const id = t.name.slice(2); const c = choosing.get(id); if (c) c.result = t.value; }
+});
+$('#leaveBody').addEventListener('input', ev => { if (ev.target.classList.contains('lv-sub')) { const r = ev.target.closest('.lv-row'); const ok = r.querySelector('[data-lv-ok]'); const c = choosing.get(ok.dataset.lvOk); if (c) { c.sub = ev.target.value; c.result = '代班'; r.querySelector('input[value="代班"]').checked = true; } } });
+['#lnCg', '#lnFrom', '#lnTo'].forEach(id => { $(id).addEventListener('input', leavePreview); $(id).addEventListener('change', leavePreview); });
+$('#lnSave').onclick = saveLeaveNew;
+$('#lnCancel').onclick = () => $('#leaveNewDlg').close();
+$('#popClose').onclick = () => $('#popDlg').close();
+fillSelect('#vdContact', ['', ...CONTACT_TYPES], '請選擇');
+fillSelect('#fContact', ['', ...CONTACT_TYPES], '請選擇');
+$('#vdContact').addEventListener('change', updateContactNote);
+$('#visitForm').addEventListener('submit', saveVisitDone);
+$('#vdCancel').onclick = () => { $('#visitDlg').close(); visitTarget = null; };
 $('#gClose').onclick = () => { $('#groupDlg').close(); currentGroup = null; };
 $('#gDoneSel').onclick = doneSelected;
 $('#groupBody').addEventListener('change', ev => {
@@ -2228,6 +2760,7 @@ $('#main').addEventListener('touchend', ev => {
   render();
   notifyIfNeeded();
   setInterval(tick, 60 * 1000);
+  leavePopup();
   evidence.forEach(x => { if (isImg(x) && !x.ocr) enqueueOCR(x); });   // 先前上傳、尚未辨識的圖片
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 })();
