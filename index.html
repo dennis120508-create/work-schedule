@@ -19,7 +19,7 @@
     font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px}
   a{color:var(--accent)}
   input,textarea,button,select{font:inherit;color:inherit}
-  input[type=text],input[type=search],input[type=date],input[type=time],input:not([type]),textarea,select{
+  input[type=text],input[type=search],input[type=date],input[type=time],input[type=month],input[type=number],input:not([type]),textarea,select{
     border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;width:100%}
   textarea{min-height:80px;resize:vertical}
   button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;white-space:nowrap}
@@ -94,6 +94,32 @@
   .chip.t-sch{background:#e8f0fb;color:#2c5a93}
   .chip.t-case{background:#e6f4ee;color:#1f6b4f}
   .chip.t-asg{background:var(--purple-soft);color:var(--purple)}
+  .chip.t-home{background:#fde9d7;color:#a24d00}
+  .chip.t-call{background:#e2f1f8;color:#0b6683}
+  .chip.t-homerec{background:#fff;border:1px solid #f0b98a;color:#a24d00}
+  .chip.t-callrec{background:#fff;border:1px solid #8fc6da;color:#0b6683}
+  .b-daily{background:#fff4d6;color:#8a5a00}
+  .b-contract{background:#b86e00;color:#fff;font-weight:700}
+  .group-card{border-left:4px solid var(--accent)}
+  .g-icon{font-size:18px}
+  .g-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .g-row.g-done{opacity:.6}
+  .g-row .gSel{width:20px;height:20px;flex:none}
+  .g-check{width:20px;text-align:center;color:var(--accent);flex:none}
+  .g-main{flex:1;min-width:0;cursor:pointer}
+  .g-main:hover b{text-decoration:underline}
+  .g-side{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  @media (max-width:640px){.g-row{flex-wrap:wrap}.g-side{width:100%;padding-left:30px;justify-content:flex-start}}
+  .vminis{display:flex;gap:3px;margin-top:3px}
+  .vmore{margin-top:6px}
+  .vmore summary{cursor:pointer}
+  .contract{padding:12px 14px}
+  .contract .group-head{margin-bottom:6px}
+  .vmini{font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px;cursor:pointer;background:#fff;color:#555}
+  .vmini.ok{color:var(--accent);background:var(--accent-soft)}
+  .vmini.over{color:#fff;background:var(--red);border-color:var(--red)}
+  .vmini.void{color:#aaa;text-decoration:line-through}
+  .vlast{font-size:10px;background:#b86e00;color:#fff;border-radius:4px;padding:0 3px;margin-left:3px}
   .chip.case{background:#fff;border:1px solid var(--line)}
   .badge{font-size:12px;border-radius:6px;padding:1px 7px;white-space:nowrap}
   .st-todo{background:#f0eee8}.st-doing{background:#e8f0fb;color:#2c5a93}
@@ -143,6 +169,8 @@
   fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 0;margin:0 0 12px;min-width:0}
   legend{font-size:13px;color:var(--muted);padding:0 6px}
   .only-case,.only-assign,.only-edit{display:none}
+  #editorForm.floating .date-field{display:none}
+  #editorForm:not(.floating) .float-note{display:none}
   #editorForm[data-type="個案服務"] .only-case{display:block}
   #editorForm[data-type="交辦"] .only-assign{display:block}
   #editorForm.editing .only-edit{display:block}
@@ -196,11 +224,39 @@
   .kw-item button{border:none;padding:0 6px;background:none;color:var(--muted)}
   .ocr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:13px}
   .ocr-text{white-space:pre-wrap;font-size:13px;background:#faf9f6;border-radius:8px;padding:10px;max-height:200px;overflow:auto;line-height:1.6}
+  .contract{margin-bottom:12px}
+  .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .vchip{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:5px 6px;border-radius:8px;font-size:12px;line-height:1.35}
+  .vchip b{font-size:13px}
+  .v-done{background:var(--accent-soft);border-color:#b9d8cc;color:var(--accent)}
+  .v-over{background:var(--red);border-color:var(--red);color:#fff}
+  .v-cur{background:#fff7e0;border-color:#e9b949;color:#8a5a00;box-shadow:0 0 0 2px #f5d27a}
+  .v-future{background:#fff;color:#555}
+  .v-void{background:#f1f1f1;color:#aaa;text-decoration:line-through}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{background:var(--accent-soft);border-radius:8px;padding:5px 10px;font-size:13px}
+  .rule-alert{background:#fdecea;border:2px solid #d50000;color:#a00000;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.5}
+  .rule-alert .small{color:#7a2a2a;margin-top:2px}
+  .b-rule{background:#d50000;color:#fff;font-weight:700}
+  .rule-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fffafa}
+  .rule-box .field{margin-bottom:8px}
+  .evPaste{border:2px dashed #cfc9bc;border-radius:8px;padding:14px 10px;text-align:center;color:var(--muted);font-size:13px;cursor:text;outline:none;background:#fcfbf8;-webkit-user-select:text;user-select:text}
+  .evPaste:focus{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .evPaste.has{border-style:solid;border-color:var(--accent);color:var(--accent)}
+  .evPreview{justify-self:start;max-width:100%}
+  .evPreview:empty{display:none}
+  .evPreview .annot img{max-height:260px;width:auto;cursor:zoom-in}
+  .evOcr{font-size:13px;color:var(--accent)}
+  .evOcr:empty{display:none}
+  .evFileLabel{font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #ocrStatus{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:50}
 
   /* ===== 手機版 ===== */
   .fab{display:none}
   .swipe-hint{display:none}
+  .dbl-hint{display:none}
+  @media (hover:hover) and (pointer:fine){.dbl-hint{display:inline}}
+  .day{user-select:none;-webkit-user-select:none}
   @media (hover:none){.swipe-hint{display:inline}}
   #toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
   @media (max-width:760px){
@@ -253,9 +309,9 @@
     .dlg-foot .left{margin-right:0}
     .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     /* iPhone Safari 的日期／時間欄位有固定最小寬度、空白時高度會縮小，統一成一般輸入框 */
-    input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px;line-height:1.3;text-align:left;background:#fff}
+    input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px;line-height:1.3;text-align:left;background:#fff}
     input::-webkit-date-and-time-value{text-align:left;margin:0}
-    input[type=text],input:not([type]),input[type=search],select{min-height:44px}
+    input[type=text],input:not([type]),input[type=search],input[type=number],select{min-height:44px}
     .field label{min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     fieldset{padding:8px 10px 0}
     .ev-row{grid-template-columns:1fr 1fr;padding-top:30px}
@@ -299,9 +355,10 @@
       <h3 id="editorTitle" style="margin-top:0;font-size:18px">新增事件</h3>
       <div class="grid3">
         <div class="field"><label for="fType">類型</label><select id="fType"></select></div>
-        <div class="field"><label for="fDate" id="lblDate">事件日期 *</label><input type="date" id="fDate" required></div>
-        <div class="field"><label for="fTime">時間（可空白）</label><input type="time" id="fTime"></div>
+        <div class="field date-field"><label for="fDate" id="lblDate">事件日期 *</label><input type="date" id="fDate" required></div>
+        <div class="field date-field"><label for="fTime">時間（可空白）</label><input type="time" id="fTime"></div>
       </div>
+      <div class="rule-box float-note" id="floatNote" style="background:#f7faf8;border-color:#cfe3da;color:var(--accent);font-size:14px"></div>
       <div class="field"><label for="fTitle">事由 *</label><input id="fTitle" list="titleList" required placeholder="例如：個案服務異動、家訪、補件"></div>
       <div class="grid2">
         <div class="field"><label for="fCase">個案代碼</label><input id="fCase" list="caseList" placeholder="例如 C-0123"><div class="hint" id="caseHint"></div></div>
@@ -330,7 +387,8 @@
       <fieldset><legend>證據</legend>
         <div id="evExisting" class="ev-list"></div>
         <div id="evRows"></div>
-        <button type="button" id="addEvRow" style="margin-bottom:12px">＋ 新增證據（LINE 截圖、電話紀錄、Email…）</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" id="pasteEv" class="primary">📋 從剪貼簿貼上圖片</button><button type="button" id="addEvRow">＋ 新增證據（電話紀錄、Email…）</button></div>
+        <p class="muted" style="margin:-4px 0 12px">也可以直接按 Ctrl+V 貼上，或把圖片拖曳到這個視窗。</p>
       </fieldset>
       <div class="field only-edit"><label for="fChangeNote">本次異動說明（會寫進變更紀錄）</label><input id="fChangeNote" placeholder="例如：依 12/5 電話通知更新服務日期"></div>
     </div>
@@ -362,6 +420,15 @@
   </div>
 </dialog>
 
+<!-- 家訪／電訪群組 -->
+<dialog id="groupDlg">
+  <div class="dlg-body" id="groupBody"></div>
+  <div class="dlg-foot">
+    <button class="left" id="gClose">關閉</button>
+    <button class="primary" id="gDoneSel">勾選的標記完成</button>
+  </div>
+</dialog>
+
 <dialog id="lightbox"><div id="lightBody"></div></dialog>
 
 <!-- 關鍵字設定 -->
@@ -375,6 +442,10 @@
     </div>
     <div class="kw-list" id="kwList"></div>
     <div class="ocr-bar" id="kwOcrInfo"></div>
+    <h3 style="margin-top:22px;color:#a00000">⚠ 高優先警示規則</h3>
+    <p class="muted" style="margin-top:0">「主詞」和「狀態」出現在同一句、相距不超過設定字數時觸發，會用紅框標示並列入「需要處理的事項」。多個詞用逗號分隔。</p>
+    <div id="ruleList"></div>
+    <button id="ruleAdd">＋ 新增警示規則</button>
   </div>
   <div class="dlg-foot"><button id="kwClose">完成</button></div>
 </dialog>
@@ -384,8 +455,8 @@
 <script>
 /* ================= 設定 ================= */
 const SOON_DAYS = 3;   // 到期前幾天開始提醒
-const TYPES = ['行程', '個案服務', '交辦', '其他'];
-const TYPE_CLS = { '行程': 't-sch', '個案服務': 't-case', '交辦': 't-asg', '其他': '' };
+const TYPES = ['行程', '個案服務', '家訪', '電訪', '家訪紀錄', '電訪紀錄', '交辦', '其他'];
+const TYPE_CLS = { '行程': 't-sch', '個案服務': 't-case', '家訪': 't-home', '電訪': 't-call', '家訪紀錄': 't-homerec', '電訪紀錄': 't-callrec', '交辦': 't-asg', '其他': '' };
 const SOURCES = ['', 'LINE', '電話', 'Email', '公文', '口頭', '系統', '其他'];
 const EV_KINDS = ['LINE截圖', '電話紀錄', 'Email', '照片', '文件', '其他'];
 const KIND_ICON = { 'LINE截圖': '💬', '電話紀錄': '📞', 'Email': '✉️', '照片': '📷', '文件': '📄', '其他': '📎' };
@@ -395,7 +466,7 @@ const FIELD_LABELS = {
   type: '類型', date: '事件日期', time: '時間', title: '事由', caseCode: '個案代碼', changeReason: '異動原因',
   assigner: '交辦人', assignedDate: '交辦日期', confirmed: '確認狀態', confirmedDate: '確認日期',
   noticeDate: '原始通知', source: '通知來源', recordDate: '補登／登錄', dueDate: '到期日',
-  status: '狀態', parentId: '前一事件', note: '備註'
+  status: '狀態', parentId: '前一事件', note: '備註', doneDate: '完成日期'
 };
 const DATE_KEYS = { date: '事件日期', noticeDate: '原始通知', recordDate: '補登／登錄', dueDate: '到期日', assignedDate: '交辦日期', confirmedDate: '確認日期' };
 
@@ -523,9 +594,12 @@ function alertInfo(e) {
     else if (d <= SOON_DAYS) res.push({ lvl: 'soon', text: d === 0 ? '今天到期' : `${d} 天後到期` });
   }
   if (e.type === '交辦' && !e.confirmed) res.push({ lvl: 'unconf', text: '交辦未確認' });
+  if (e.floating && !res.length && e.dueDate.slice(0, 7) <= ymOf(todayStr)) res.push({ lvl: 'daily', text: '本月待完成' });   // 完成前每日提醒
+  const rh = eventRuleHits(e);
+  if (rh.length) res.unshift({ lvl: 'rule', text: '⚠ ' + (rh[0].rule.badge || '警示') });
   return res;
 }
-const LVL_ORDER = { over: 0, soon: 1, unconf: 2 };
+const LVL_ORDER = { rule: -1, over: 0, soon: 1, unconf: 2, daily: 3 };
 function alertList() {
   return events.map(e => ({ e, info: alertInfo(e) })).filter(a => a.info.length)
     .sort((a, b) => LVL_ORDER[a.info[0].lvl] - LVL_ORDER[b.info[0].lvl] || (a.e.dueDate || '9999').localeCompare(b.e.dueDate || '9999'));
@@ -544,6 +618,7 @@ function fieldDisplay(k, v) {
   return v === '' || v == null ? '（空）' : String(v);
 }
 async function applyChange(e, patch, note, extra = []) {
+  if ('status' in patch && patch.status !== e.status) patch.doneDate = patch.status === '已完成' ? todayStr : '';
   const changes = [];
   for (const k of Object.keys(FIELD_LABELS))
     if (k in patch && String(e[k] ?? '') !== String(patch[k] ?? ''))
@@ -602,6 +677,7 @@ const sel = (id, opts, cur, allLabel) =>
 
 const VIEWS = {
   calendar: { label: '月曆', shell: calendarHTML },
+  contracts: { label: '簽約個案', shell: contractsHTML },
   events: {
     label: '事件總資料庫',
     shell: () => `<div class="toolbar">
@@ -649,16 +725,15 @@ const VIEWS = {
 };
 
 function render() {
-  $('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-tab="${k}" class="${view === k ? 'active' : ''}">${v.label}</button>`).join('');
-  const n = alertList().length;
-  $('#alertCount').textContent = n;
-  $('#alertBtn').classList.toggle('has', n > 0);
+  $('#tabs').innerHTML = TAB_ORDER.map(k => [k, VIEWS[k]]).map(([k, v]) => `<button data-tab="${k}" class="${view === k ? 'active' : ''}">${v.label}</button>`).join('');
+  updateBadge();
   const v = view === 'search' ? { shell: searchHTML } : VIEWS[view];
   $('#main').innerHTML = v.shell();
   if (v.results) $('#results').innerHTML = v.results();
 }
 function refresh() {
   render();
+  if ($('#groupDlg').open && currentGroup) openGroup(currentGroup.date, currentGroup.type, currentGroup.alert);
   if ($('#eventDlg').open && currentEventId) openEvent(currentEventId);
 }
 function setView(k) {
@@ -671,38 +746,83 @@ function setView(k) {
 function card(e) {
   const kids = childrenOf(e), parent = e.parentId && byId(e.parentId);
   return `<article class="card" data-open-event="${e.id}">
-    <div class="card-top"><span class="time">${e.time || '全天'}</span><strong>${esc(e.title)}</strong>${typeChip(e.type)}${caseChip(e)}</div>
+    <div class="card-top"><span class="time">${e.floating ? '本月內' : (e.time || '全天')}</span><strong>${esc(e.title)}</strong>${typeChip(e.type)}${caseChip(e)}</div>
     <div class="card-meta"><span class="code">${e.code}</span>${statusBadges(e)}${e.evidenceIds.length ? `<span class="muted">📎 ${e.evidenceIds.length}</span>` : ''}</div>
     ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
     ${parent || kids.length ? `<div class="link">↺ ${parent ? `前一事件 ${parent.code}（${md(parent.date)}）` : ''}${parent && kids.length ? ' · ' : ''}${kids.length ? `後續異動 ${kids.length} 筆` : ''}</div>` : ''}
   </article>`;
 }
+/* ===== 每日事項：簽約訪視（本月內完成）每天出現，直到完成 ===== */
+const VISIT_TYPES = ['家訪', '電訪', '家訪紀錄', '電訪紀錄'];
+const VISIT_ICON = { '家訪': '🏠', '電訪': '📞', '家訪紀錄': '📝', '電訪紀錄': '🗒️' };
+function floatingOnDay(e, d) {
+  if (e.status === '已作廢' || !e.dueDate) return false;
+  const start = e.dueDate.slice(0, 7) + '-01';
+  const end = e.status === '已完成' ? (e.doneDate || e.dueDate) : (e.dueDate > todayStr ? e.dueDate : todayStr);
+  return d >= start && d <= end;
+}
+const itemsOnDay = d => events.filter(e => e.floating ? floatingOnDay(e, d) : (e.date === d && e.status !== '已作廢'));
+const dateText = e => e.floating ? `${ymLabel(ymOf(e.dueDate))}內完成` : `${md(e.date)}${e.time ? ' ' + e.time : ''}`;
+
+/* 提醒清單：家訪／電訪／紀錄合併成一行，簽約期提醒另列 */
+function alertLines() {
+  const al = alertList(), groups = new Map(), rest = [], ruleLines = [];
+  al.forEach(a => {
+    if (a.info[0].lvl === 'rule') ruleLines.push({ kind: 'event', ...a });
+    else if (VISIT_TYPES.includes(a.e.type)) { if (!groups.has(a.e.type)) groups.set(a.e.type, []); groups.get(a.e.type).push(a); }
+    else rest.push({ kind: 'event', ...a });
+  });
+  const gl = VISIT_TYPES.filter(t => groups.has(t)).map(t => ({ kind: 'group', type: t, arr: groups.get(t) }));
+  return [...ruleLines, ...contractAlerts().map(x => ({ kind: 'contract', ...x })), ...gl, ...rest];
+}
+function alertLineHTML(l) {
+  if (l.kind === 'contract') return `<div class="alert-item" data-tab="contracts"><span class="badge b-contract">${l.text}</span><strong>${esc(l.c.name)}</strong>${l.c.code ? `<span class="chip case">${esc(l.c.code)}</span>` : ''}<span class="muted">簽約期 ${ymLabel(l.c.signMonth)}～${ymLabel(lastYM(l.c))}，請辦理續約或結案</span></div>`;
+  if (l.kind === 'group') {
+    const n = lvl => l.arr.filter(a => a.info.some(i => i.lvl === lvl)).length;
+    const over = n('over'), soon = n('soon'), daily = l.arr.length - over - soon;
+    return `<div class="alert-item" data-group="${l.type}" data-galert="1">${over ? `<span class="badge b-over">逾期 ${over}</span>` : ''}${soon ? `<span class="badge b-soon">即將到期 ${soon}</span>` : ''}${daily ? `<span class="badge b-daily">本月待完成 ${daily}</span>` : ''}<strong>${VISIT_ICON[l.type]} ${l.type}</strong><span class="muted">共 ${l.arr.length} 人未完成，點開查看 →</span></div>`;
+  }
+  const { e, info } = l;
+  return `<div class="alert-item" data-open-event="${e.id}">${info.map(badge).join('')}<span class="code">${e.code}</span><strong>${esc(e.title)}</strong>${caseChip(e)}${e.dueDate ? `<span class="muted">期限 ${md(e.dueDate)}</span>` : ''}</div>`;
+}
+function groupCard(d, type, items) {
+  const done = items.filter(e => e.status === '已完成').length, open = items.length - done;
+  const over = items.filter(e => alertInfo(e).some(i => i.lvl === 'over')).length;
+  return `<article class="card group-card" data-group="${type}" data-gdate="${d}">
+    <div class="card-top"><span class="g-icon">${VISIT_ICON[type]}</span><strong>${type}</strong><span class="chip ${TYPE_CLS[type]}">${items.length} 人</span>
+      ${over ? `<span class="badge b-over">逾期 ${over}</span>` : ''}${open ? `<span class="badge b-daily">待完成 ${open}</span>` : '<span class="badge st-done">全部完成</span>'}</div>
+    <div class="card-meta"><span class="muted">已完成 ${done} / ${items.length}</span><span class="link" style="margin:0 0 0 auto">點開查看個別事件 →</span></div>
+  </article>`;
+}
+
 function calendarHTML() {
-  const al = alertList();
-  const alerts = al.length
-    ? `<div class="alerts panel"><div class="alerts-head">⚠ 需要處理的事項（${al.length}）</div>
-        ${al.slice(0, 8).map(({ e, info }) => `<div class="alert-item" data-open-event="${e.id}">${info.map(badge).join('')}<span class="code">${e.code}</span><strong>${esc(e.title)}</strong>${caseChip(e)}${e.dueDate ? `<span class="muted">期限 ${md(e.dueDate)}</span>` : ''}</div>`).join('')}
-        ${al.length > 8 ? `<div style="margin-top:8px"><a href="#" data-goto-needs>查看全部 ${al.length} 件 →</a></div>` : ''}</div>`
+  const lines = alertLines();
+  const alerts = lines.length
+    ? `<div class="alerts panel"><div class="alerts-head">⚠ 需要處理的事項（${lines.length}）</div>
+        ${lines.slice(0, 8).map(alertLineHTML).join('')}
+        ${lines.length > 8 ? `<div style="margin-top:8px"><a href="#" data-goto-needs>查看全部 →</a></div>` : ''}</div>`
     : `<div class="alerts ok panel">✓ 目前沒有逾期、即將到期或未確認的事項</div>`;
 
   const first = new Date(viewY, viewM, 1);
-  const counts = {}, dues = {};
-  events.forEach(e => {
-    if (e.status !== '已作廢') counts[e.date] = (counts[e.date] || 0) + 1;
-    if (e.dueDate && isOpen(e)) dues[e.dueDate] = (dues[e.dueDate] || 0) + 1;
-  });
+  const dues = {};
+  events.forEach(e => { if (e.dueDate && isOpen(e) && !e.floating) dues[e.dueDate] = (dues[e.dueDate] || 0) + 1; });
   let cells = [...WEEK].map(w => `<div class="wk">${w}</div>`).join('');
   for (let i = 0; i < 42; i++) {
     const d = new Date(viewY, viewM, 1 - first.getDay() + i), k = ymd(d);
+    const items = itemsOnDay(k);
+    const vTypes = new Set(items.filter(e => VISIT_TYPES.includes(e.type)).map(e => e.type));
+    const cnt = items.filter(e => !VISIT_TYPES.includes(e.type)).length + vTypes.size;   // 每一類訪視算一格
     const cls = ['day'];
     if (d.getMonth() !== viewM) cls.push('other');
     if (k === todayStr) cls.push('today');
     if (k === selected) cls.push('sel');
-    cells += `<button class="${cls.join(' ')}" data-date="${k}" title="${k}"><span class="num">${d.getDate()}</span><span class="marks">${counts[k] ? `<i class="dot">${counts[k]}</i>` : ''}${dues[k] ? `<i class="due" title="到期 ${dues[k]} 件">!</i>` : ''}</span></button>`;
+    cells += `<button class="${cls.join(' ')}" data-date="${k}" title="${k}　點兩下新增事件"><span class="num">${d.getDate()}</span><span class="marks">${cnt ? `<i class="dot">${cnt}</i>` : ''}${dues[k] ? `<i class="due" title="到期 ${dues[k]} 件">!</i>` : ''}</span></button>`;
   }
 
-  const dayEvents = events.filter(e => e.date === selected).sort(asc);
-  const dueEvents = events.filter(e => e.dueDate === selected && isOpen(e) && e.date !== selected);
+  const items = itemsOnDay(selected);
+  const others = items.filter(e => !VISIT_TYPES.includes(e.type)).sort(asc);
+  const groups = VISIT_TYPES.map(t => [t, items.filter(e => e.type === t)]).filter(([, a]) => a.length);
+  const dueEvents = events.filter(e => e.dueDate === selected && isOpen(e) && e.date !== selected && !e.floating && !VISIT_TYPES.includes(e.type));
   const log = logs.find(l => l.date === selected);
   return `${alerts}
   <div class="layout">
@@ -714,7 +834,7 @@ function calendarHTML() {
         <button data-cal="today">今天</button>
       </div>
       <div class="grid7" id="calGrid">${cells}</div>
-      <p class="muted" style="margin-bottom:0"><i class="dot">n</i> 當天事件數　<i class="due">!</i> 當天有事項到期<span class="swipe-hint">　左右滑動可換月</span></p>
+      <p class="muted" style="margin-bottom:0"><i class="dot">n</i> 當天事項數（家訪／電訪等同類合併算一項）　<i class="due">!</i> 當天有事項到期<span class="swipe-hint">　左右滑動可換月</span><span class="dbl-hint">　點兩下日期可直接新增</span></p>
     </section>
     <section class="panel" id="dayPanel">
       <div class="day-head">
@@ -722,11 +842,54 @@ function calendarHTML() {
         <button data-goto-log="${selected}">📝 工作日誌${log ? ' ✓' : ''}</button>
         <button class="primary" data-new>＋ 新增事件</button>
       </div>
-      ${dayEvents.length ? dayEvents.map(card).join('') : '<p class="empty">這天沒有事件</p>'}
+      ${groups.map(([t, a]) => groupCard(selected, t, a)).join('')}
+      ${others.map(card).join('')}
+      ${!groups.length && !others.length ? '<p class="empty">這天沒有事件</p>' : ''}
       ${dueEvents.length ? `<h3>⏰ 這天到期的事項</h3>${dueEvents.map(card).join('')}` : ''}
       ${log ? `<h3>📝 工作日誌</h3><p class="note" style="-webkit-line-clamp:4;cursor:pointer" data-goto-log="${selected}">${esc(log.content)}</p>` : ''}
     </section>
   </div>`;
+}
+
+/* ===== 群組視窗：點開「家訪 24 人」顯示個別事件，可批次完成 ===== */
+let currentGroup = null, gShowDone = false;
+function groupItems(g) {
+  let list = g.alert ? alertList().map(a => a.e).filter(e => e.type === g.type) : itemsOnDay(g.date).filter(e => e.type === g.type);
+  if (g.alert && gShowDone) list = list.concat(itemsOnDay(todayStr).filter(e => e.type === g.type && e.status === '已完成'));
+  return list;
+}
+const twinOf = e => e.contractId ? events.find(x => x.contractId === e.contractId && x.seq === e.seq && x.id !== e.id && x.type !== e.type) : null;
+function openGroup(date, type, alert) {
+  currentGroup = { date: date || todayStr, type, alert: !!alert };
+  const all = groupItems(currentGroup);
+  const list = all.filter(e => gShowDone || e.status !== '已完成')
+    .sort((a, b) => (a.status === '已完成') - (b.status === '已完成') || (a.dueDate || '').localeCompare(b.dueDate || '') || lc(a.caseCode).localeCompare(lc(b.caseCode)));
+  const done = all.filter(e => e.status === '已完成').length;
+  $('#groupBody').innerHTML = `
+    <h3 class="detail-title" style="margin-top:0">${VISIT_ICON[type]} ${type}<span class="muted" style="font-weight:400">　${alert ? '所有待處理' : `${md(currentGroup.date)}（${weekday(currentGroup.date)}）`}</span></h3>
+    <div class="stats" style="margin:8px 0 12px"><div class="stat">共 <b>${all.length}</b> 人</div><div class="stat">已完成 <b>${done}</b></div><div class="stat">待完成 <b>${all.length - done}</b></div></div>
+    <div class="toolbar" style="margin-bottom:8px">
+      <label class="chk"><input type="checkbox" id="gAll"> 全選</label>
+      <label class="chk"><input type="checkbox" id="gShowDone" ${gShowDone ? 'checked' : ''}> 顯示已完成</label>
+    </div>
+    ${list.length ? list.map(e => {
+      const tw = twinOf(e);
+      return `<div class="g-row ${e.status === '已完成' ? 'g-done' : ''}">
+        ${isOpen(e) ? `<input type="checkbox" class="gSel" value="${e.id}">` : '<span class="g-check">✓</span>'}
+        <div class="g-main" data-open-event="${e.id}">
+          <div><b>${esc(e.title.split('｜')[1] || e.caseCode || e.title)}</b> ${caseChip(e)}</div>
+          <div class="muted small">${dateText(e)} · 期限 ${md(e.dueDate)} · ${e.code}${e.doneDate ? ` · 完成 ${md(e.doneDate)}` : ''}${tw ? ` · ${tw.type}：${tw.status === '已完成' ? '✓ 已完成' : '未完成'}` : ''}</div>
+        </div>
+        <div class="g-side">${statusBadges(e)}${isOpen(e) ? ` <button data-done="${e.id}">完成</button>` : ''}</div>
+      </div>`; }).join('') : '<p class="empty">全部完成了 🎉</p>'}`;
+  if (!$('#groupDlg').open) $('#groupDlg').showModal();
+}
+async function doneSelected() {
+  const ids = $$('#groupBody .gSel:checked').map(i => i.value);
+  if (!ids.length) return toast('請先勾選要完成的項目');
+  for (const id of ids) { const e = byId(id); if (e && isOpen(e)) await applyChange(e, { status: '已完成' }, '批次標記完成'); }
+  toast(`已完成 ${ids.length} 筆`);
+  refresh();
 }
 
 /* ================= 事件總資料庫 ================= */
@@ -747,7 +910,7 @@ function eventsTable() {
   <div class="table-wrap"><table><thead><tr>
     <th>事件編號</th><th>事件日期</th><th>類型</th><th>個案</th><th>事由</th><th>原始通知</th><th>來源</th><th>到期日</th><th>狀態</th><th>證據</th>
   </tr></thead><tbody>${list.map(e => `<tr data-open-event="${e.id}" class="${alertInfo(e).some(i => i.lvl === 'over') ? 'row-over' : ''}">
-    <td class="code">${e.code}</td><td>${md(e.date)}${e.time ? ' ' + e.time : ''}</td><td>${typeChip(e.type)}</td><td>${esc(e.caseCode)}</td>
+    <td class="code">${e.code}</td><td>${dateText(e)}</td><td>${typeChip(e.type)}</td><td>${esc(e.caseCode)}</td>
     <td>${esc(e.title)}${e.parentId ? ' <span class="muted">↺</span>' : ''}</td><td>${md(e.noticeDate)}</td><td>${esc(e.source)}</td>
     <td>${md(e.dueDate)}</td><td>${statusBadges(e)}</td><td>${e.evidenceIds.length || ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -807,11 +970,192 @@ function caseGroups() {
         ${future[0] ? `<span class="chip t-case">下次服務 ${md(future[0].date)}</span>` : ''}
         <button data-new-case="${esc(g.name)}" class="small">＋ 新增服務紀錄</button></div>
       <div class="table-wrap"><table><thead><tr><th>服務／事件日期</th><th>類型</th><th>事由</th><th>異動原因</th><th>通知</th><th>狀態</th><th>編號</th></tr></thead>
-      <tbody>${list.map(e => `<tr data-open-event="${e.id}"><td>${md(e.date)}${e.time ? ' ' + e.time : ''}</td><td>${typeChip(e.type)}</td>
+      <tbody>${list.map(e => `<tr data-open-event="${e.id}"><td>${dateText(e)}</td><td>${typeChip(e.type)}</td>
         <td>${esc(e.title)}${e.parentId ? ` <span class="muted">↺ ${byId(e.parentId)?.code || ''}</span>` : ''}</td>
         <td>${esc(e.changeReason) || '—'}</td><td>${md(e.noticeDate)}${e.source ? ' · ' + esc(e.source) : ''}</td>
         <td>${statusBadges(e)}</td><td class="code">${e.code}</td></tr>`).join('')}</tbody></table></div></div>`;
   }).join('');
+}
+
+/* ================= 簽約個案：自動排程家訪／電訪 ================= */
+const VISIT_PATTERN = ['家訪', '電訪', '電訪'];   // 簽約當月家訪 → 下月電訪 → 再下月電訪 → 下月家訪…（每 3 個月循環）
+let contracts = [];
+const TAB_ORDER = ['calendar', 'contracts', 'events', 'evidence', 'assign', 'case', 'log', 'changes'];
+const ymOf = d => d.slice(0, 7);
+const ymAdd = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad(m)}`; };
+const monthEnd = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad(new Date(y, m, 0).getDate())}`; };
+const ymLabel = ym => { const [y, m] = ym.split('-').map(Number); return y === new Date().getFullYear() ? `${m}月` : `${y}/${m}月`; };
+const parseYM = v => { const m = String(v || '').match(/(\d{4})\D*(\d{1,2})/); return m && +m[2] >= 1 && +m[2] <= 12 ? `${m[1]}-${pad(+m[2])}` : ''; };
+async function saveContracts() { await dbPut('meta', { key: 'contracts', list: contracts }); }
+const visitsOf = c => events.filter(e => e.contractId === c.id).sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+
+async function generateVisits(c, count) {
+  const codes = events.map(e => e.code);
+  const mk = async (type, i, ym, extra) => {
+    const [, m] = ym.split('-').map(Number);
+    const e = Object.assign(blankEvent(), {
+      type, title: `${type}｜${c.name}`, caseCode: c.code || c.name,
+      date: ym + '-01', dueDate: monthEnd(ym), floating: true,
+      status: '待處理', recordDate: todayStr, contractId: c.id, seq: i,
+      note: `簽約個案自動排程：第 ${i + 1} 個月（${m} 月${type}），本月內完成，期限 ${md(monthEnd(ym))}`, ...extra
+    });
+    e.code = nextCode('EVT', todayStr, codes); codes.push(e.code);
+    e.history = [{ at: nowISO(), action: '建立', changes: [], note: `簽約個案「${c.name}」自動排程` }];
+    await dbPut('events', e); events.push(e);
+  };
+  for (let k = 0; k < count; k++) {
+    const i = c.generated, ym = ymAdd(c.signMonth, i), type = c.pattern[i % c.pattern.length];
+    await mk(type, i, ym);            // 家訪 或 電訪
+    await mk(type + '紀錄', i, ym);   // 對應的紀錄，獨立完成
+    c.generated++;
+  }
+  await saveContracts();
+}
+/* 舊版建立的簽約訪視：改成本月內完成，並補上紀錄事件 */
+async function migrateContracts() {
+  for (const c of contracts) {
+    for (const e of events.filter(x => x.contractId === c.id && !x.floating)) {
+      if (e.status === '已完成' && !e.doneDate) e.doneDate = e.date;
+      e.floating = true; e.date = e.dueDate.slice(0, 7) + '-01';
+      await dbPut('events', e);
+    }
+    const codes = events.map(e => e.code);
+    for (const v of events.filter(x => x.contractId === c.id && (x.type === '家訪' || x.type === '電訪'))) {
+      if (events.some(x => x.contractId === c.id && x.seq === v.seq && x.type === v.type + '紀錄')) continue;
+      const r = Object.assign(blankEvent(), {
+        type: v.type + '紀錄', title: `${v.type}紀錄｜${c.name}`, caseCode: v.caseCode, date: v.date, dueDate: v.dueDate, floating: true,
+        status: v.status === '已作廢' ? '已作廢' : '待處理', recordDate: todayStr, contractId: c.id, seq: v.seq, voidedByClose: !!v.voidedByClose,
+        note: `簽約個案自動排程：${ymLabel(ymOf(v.dueDate))}${v.type}紀錄，本月內完成`
+      });
+      r.code = nextCode('EVT', todayStr, codes); codes.push(r.code);
+      r.history = [{ at: nowISO(), action: '建立', changes: [], note: '系統更新：補建紀錄事件' }];
+      await dbPut('events', r); events.push(r);
+    }
+  }
+}
+const lastYM = c => ymAdd(c.signMonth, Math.max(0, c.generated / 1 - 1));
+function contractAlerts() {
+  const cur = ymOf(todayStr);
+  return contracts.filter(c => c.status === '服務中' && c.generated > 0).map(c => {
+    const l = lastYM(c);
+    if (cur === l) return { c, text: '簽約期最後一個月' };
+    if (cur > l) return { c, text: '簽約期已結束' };
+    return null;
+  }).filter(Boolean);
+}
+async function addContract() {
+  const name = $('#cName').value.trim(), code = $('#cCode').value.trim(), signMonth = parseYM($('#cMonth').value);
+  const months = Math.max(1, Math.min(60, parseInt($('#cMonths').value, 10) || 12));
+  if (!name) return toast('請輸入個案名稱');
+  if (!signMonth) return toast('請輸入簽約月份，例如 2026-12');
+  if (contracts.some(c => c.status !== '已結案' && lc(c.name) === lc(name)) && !confirm(`已有服務中的個案「${name}」，確定再建立一筆？`)) return;
+  const c = { id: uid(), name, code, signMonth, pattern: [...VISIT_PATTERN], generated: 0, status: '服務中', createdAt: nowISO() };
+  contracts.push(c);
+  await generateVisits(c, months);
+  const cur = ymOf(todayStr), past = visitsOf(c).filter(e => ymOf(e.dueDate) < cur);
+  if (past.length && confirm(`簽約月份早於本月，${ymLabel(signMonth)}～${ymLabel(ymAdd(cur, -1))} 共有 ${past.length} 項過去的家訪／電訪／紀錄。\n\n這些是否都已完成？\n按「確定」：標記為已完成，不再提醒\n按「取消」：保留為待處理（會顯示逾期）`)) {
+    for (const e of past) {
+      e.status = '已完成'; e.doneDate = e.dueDate;
+      e.history.push({ at: nowISO(), action: '修改', changes: [{ field: '狀態', from: '待處理', to: '已完成' }], note: '補建個案：建檔前已完成' });
+      await dbPut('events', e);
+    }
+  }
+  toast(`已為「${name}」排程 ${months} 個月的訪視`);
+  render();
+}
+async function extendContract(id, n) { const c = contracts.find(x => x.id === id); if (!c) return; await generateVisits(c, n); toast(`已延長 ${n} 個月`); render(); }
+async function closeContract(id) {
+  const c = contracts.find(x => x.id === id); if (!c) return;
+  const cur = ymOf(todayStr);
+  const future = visitsOf(c).filter(e => isOpen(e) && ymOf(e.date) > cur);
+  if (!confirm(`確定將「${c.name}」結案？\n之後月份尚未完成的 ${future.length} 筆訪視會標記為「已作廢」（紀錄仍保留）。本月的訪視不受影響。`)) return;
+  for (const e of future) { e.voidedByClose = true; await applyChange(e, { status: '已作廢' }, `個案「${c.name}」結案`); }
+  c.status = '已結案'; c.closedAt = todayStr;
+  await saveContracts(); render();
+}
+/* 因結案而作廢的訪視（含舊版資料：最後一筆變更是「結案」把狀態改成已作廢） */
+const closedVoidByHistory = e => e.status === '已作廢' && (e.voidedByClose ||
+  (h => h && /結案$/.test(h.note || '') && (h.changes || []).some(ch => ch.field === '狀態' && ch.to === '已作廢'))(e.history[e.history.length - 1]));
+// 系統補建的紀錄事件：跟著對應的家訪／電訪一起判斷
+const voidedByClose = e => closedVoidByHistory(e) ||
+  (e.status === '已作廢' && e.type.endsWith('紀錄') && e.history.length === 1 && /補建紀錄/.test(e.history[0].note || '') && (tw => tw && closedVoidByHistory(tw))(twinOf(e)));
+async function reopenContract(id) {
+  const c = contracts.find(x => x.id === id); if (!c) return;
+  const back = visitsOf(c).filter(voidedByClose);
+  for (const e of back) { delete e.voidedByClose; await applyChange(e, { status: '待處理' }, `個案「${c.name}」重新開啟，恢復結案時作廢的項目`); }
+  c.status = '服務中'; delete c.closedAt;
+  await saveContracts(); render();
+  toast(back.length ? `已重新開啟，恢復 ${back.length} 項訪視／紀錄` : '已重新開啟');
+}
+
+function contractCard(c) {
+  const vs = visitsOf(c), cur = ymOf(todayStr);
+  const months = [...new Set(vs.map(e => e.seq))].map(seq => {
+    const v = vs.find(e => e.seq === seq && !e.type.endsWith('紀錄')), r = vs.find(e => e.seq === seq && e.type.endsWith('紀錄'));
+    return { seq, v, r, ym: ymOf((v || r).dueDate) };
+  });
+  const ok = e => !e || e.status === '已完成' || e.status === '已作廢';
+  const doneM = months.filter(m => ok(m.v) && ok(m.r) && [m.v, m.r].some(e => e && e.status === '已完成')).length;
+  const validM = months.filter(m => [m.v, m.r].some(e => e && e.status !== '已作廢')).length;
+  const overN = vs.filter(e => alertInfo(e).some(i => i.lvl === 'over')).length;
+  const next = months.find(m => [m.v, m.r].some(e => e && isOpen(e)));
+  const al = contractAlerts().find(x => x.c === c);
+  const mini = e => e ? `<span class="vmini ${e.status === '已完成' ? 'ok' : e.status === '已作廢' ? 'void' : alertInfo(e).some(i => i.lvl === 'over') ? 'over' : ''}" data-open-event="${e.id}" title="${e.code}｜${esc(e.status)}">${e.type.endsWith('紀錄') ? '紀錄' : e.type}${e.status === '已完成' ? '✓' : ''}</span>` : '';
+  const chip = m => {
+    const all = [m.v, m.r].filter(Boolean);
+    const st = all.every(e => e.status === '已作廢') ? 'v-void' : all.every(ok) ? 'v-done' : all.some(e => alertInfo(e).some(i => i.lvl === 'over')) ? 'v-over' : m.ym === cur ? 'v-cur' : 'v-future';
+    return `<div class="vchip ${st}">${ymLabel(m.ym)}${m.ym === lastYM(c) ? '<span class="vlast">末月</span>' : ''}<div class="vminis">${mini(m.v)}${mini(m.r)}</div></div>`;
+  };
+  return `<div class="contract panel">
+    ${al ? `<div class="rule-alert" style="border-color:#b86e00;background:#fff4e0;color:#7a4a00">⏰ <b>${al.text}</b>：簽約期 ${ymLabel(c.signMonth)}～${ymLabel(lastYM(c))}，請辦理續約（延長）或結案。</div>` : ''}
+    <div class="group-head"><h3>${esc(c.name)}</h3>${c.code ? `<span class="chip case">${esc(c.code)}</span>` : ''}
+      <span class="badge ${c.status === '已結案' ? 'st-void' : 'st-done'}" style="text-decoration:none">${c.status}</span>
+      <span class="muted">簽約期 ${ymLabel(c.signMonth)}～${ymLabel(lastYM(c))}${c.closedAt ? ` · 結案 ${md(c.closedAt)}` : ''}</span></div>
+    <div class="stats">
+      <div class="stat">完成 <b>${doneM}</b> / ${validM} 個月</div>
+      ${overN ? `<div class="stat" style="background:var(--red-soft);color:var(--red)">逾期 <b>${overN}</b> 項</div>` : ''}
+      ${next ? `<div class="stat">本期待辦：<b>${ymLabel(next.ym)} ${[next.v, next.r].filter(e => e && isOpen(e)).map(e => e.type).join('、')}</b>（期限 ${md(monthEnd(next.ym))}）</div>` : ''}
+    </div>
+    ${(() => {   // 預設只顯示上個月～之後 3 個月，其餘收合
+      const near = months.filter(m => m.ym >= ymAdd(cur, -1) && m.ym <= ymAdd(cur, 3));
+      const shown = near.length ? near : months.slice(-2);
+      const hidden = months.length - shown.length;
+      return `<div class="vchips">${shown.map(chip).join('')}</div>${hidden ? `<details class="vmore"><summary class="muted">顯示全部 ${months.length} 個月</summary><div class="vchips">${months.map(chip).join('')}</div></details>` : ''}`;
+    })()}
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">
+      ${c.status === '已結案' ? `<button data-c-reopen="${c.id}">重新開啟</button>` : `<button data-c-close="${c.id}">結案</button><button data-c-extend="${c.id}">續約／延長 6 個月</button>`}
+    </div></div>`;
+}
+function contractsHTML() {
+  const f = filters.contracts || (filters.contracts = { status: '服務中', text: '' });
+  const rank = c => contractAlerts().some(x => x.c === c) ? 0 : visitsOf(c).some(e => alertInfo(e).some(i => i.lvl === 'over')) ? 1 : 2;
+  const list = contracts.filter(c => (!f.status || c.status === f.status) && (!f.text || lc(c.name + c.code).includes(lc(f.text))))
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  return `<div class="layout">
+    <section class="panel">
+      <h2>新增簽約個案</h2>
+      <div class="field" style="margin-top:12px"><label for="cName">個案名稱 *</label><input id="cName" placeholder="例如：王小明"></div>
+      <div class="grid2">
+        <div class="field"><label for="cMonth">簽約月份 *</label><input id="cMonth" type="month" value="${ymOf(todayStr)}" placeholder="2026-12"></div>
+        <div class="field"><label for="cCode">個案代碼（選填）</label><input id="cCode" placeholder="C-0123"></div>
+      </div>
+      <div class="field"><label for="cMonths">簽約期（月數）</label><input id="cMonths" type="number" min="1" max="60" value="12"></div>
+      <div class="rule-box" style="background:#f7faf8;border-color:#cfe3da">
+        <b>排程規則</b>
+        <div class="muted" style="margin-top:4px">簽約當月 <span class="chip t-home">家訪</span> → 下個月 <span class="chip t-call">電訪</span> → 下個月 <span class="chip t-call">電訪</span> → 下個月 <span class="chip t-home">家訪</span> …（每 3 個月循環）<br>每次訪視另有一筆 <span class="chip t-homerec">家訪紀錄</span>／<span class="chip t-callrec">電訪紀錄</span>，兩者分開完成。<br>不用填日期：本月內完成即可，完成前每天都會提醒；期限為當月月底。<br>簽約期最後一個月會額外提醒續約或結案。</div>
+      </div>
+      <button class="primary" id="contractAdd" style="width:100%;padding:10px">建立並自動排程</button>
+    </section>
+    <section>
+      <div class="toolbar">
+        <select id="cFltStatus">${['服務中', '已結案', ''].map(v => `<option value="${v}" ${f.status === v ? 'selected' : ''}>${v || '全部'}</option>`).join('')}</select>
+        <input type="search" id="cFltText" placeholder="搜尋個案名稱、代碼…" value="${esc(f.text)}">
+      </div>
+      <p class="muted" style="margin:0 0 8px">共 ${list.length} 位（有提醒或逾期的排在前面）</p>
+      ${list.length ? list.map(contractCard).join('') : '<p class="empty">還沒有簽約個案</p>'}
+      <p class="muted">每個月份方塊內有「家訪／電訪」和「紀錄」兩個項目，點一下可打開；也可以在月曆的「家訪」「電訪」群組裡批次完成。</p>
+    </section>
+  </div>`;
 }
 
 /* ================= 每日工作日誌 ================= */
@@ -890,8 +1234,9 @@ function traceCard(e, reasons) {
   const evs = eviOf(e), kids = childrenOf(e), parent = e.parentId && byId(e.parentId);
   const row = (label, val) => `<div class="tr-row"><span class="tr-label">${label}：</span><span>${val}</span></div>`;
   return `<article class="trace">
-    <div class="trace-head"><span class="tr-date">${md(e.date)}</span><strong>${esc(e.title)}</strong>${typeChip(e.type)}${caseChip(e)}${statusBadges(e)}</div>
+    <div class="trace-head"><span class="tr-date">${e.floating ? ymLabel(ymOf(e.dueDate)) : md(e.date)}</span><strong>${esc(e.title)}</strong>${typeChip(e.type)}${caseChip(e)}${statusBadges(e)}</div>
     <div class="trace-body">
+      ${ruleBanner(eventRuleHits(e))}
       ${row('事件編號', evLink(e))}
       ${e.changeReason ? row('異動原因', esc(e.changeReason)) : ''}
       ${row('原始通知', md(e.noticeDate))}
@@ -953,7 +1298,9 @@ function openEvent(id) {
   const chainIds = new Set(chain.map(c => c.e.id));
   const sameCase = e.caseCode ? events.filter(x => !chainIds.has(x.id) && lc(x.caseCode) === lc(e.caseCode)).sort(desc) : [];
   const kv = [
-    [e.type === '個案服務' ? '服務日期' : '事件日期', `${md(e.date)}（${weekday(e.date)}）${e.time ? ' ' + e.time : ''}`],
+    e.floating ? ['訪視期間', `${ymLabel(ymOf(e.dueDate))}內完成（期限 ${md(e.dueDate)}）`] : [e.type === '個案服務' ? '服務日期' : '事件日期', `${md(e.date)}（${weekday(e.date)}）${e.time ? ' ' + e.time : ''}`],
+    ['完成日期', e.doneDate ? md(e.doneDate) : ''],
+    ['對應事件', (tw => tw ? `${evLink(tw)} ${esc(tw.type)}：${tw.status === '已完成' ? '✓ 已完成' : esc(tw.status)}` : '')(twinOf(e))],
     ['個案代碼', esc(e.caseCode)],
     ['異動原因', esc(e.changeReason)],
     ['交辦人', esc(e.assigner)],
@@ -966,7 +1313,7 @@ function openEvent(id) {
     ['前一事件', parent ? `${evLink(parent)} ${esc(parent.title)}` : ''],
     ['後續異動', kids.length ? kids.map(k => `${evLink(k)} ${md(k.date)} ${esc(k.title)}`).join('<br>') : '無']
   ].filter(([, v]) => v);
-  $('#eventBody').innerHTML = `
+  $('#eventBody').innerHTML = `${ruleBanner(eventRuleHits(e))}
     <div class="card-meta" style="margin:0"><span class="code">${e.code}</span>${typeChip(e.type)}${statusBadges(e)}</div>
     <h3 class="detail-title">${esc(e.title)}</h3>
     <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
@@ -1018,7 +1365,7 @@ function openEvidence(id, refreshOnly) {
     else if (x.mime === 'application/pdf') preview = `<iframe src="${u}" title="PDF"></iframe>`;
     preview += `<p><a href="${u}" target="_blank" rel="noopener">在新分頁開啟</a>　<a href="${u}" download="${esc(x.name || x.code)}">下載原始檔案</a></p>`;
   }
-  $('#eviBody').innerHTML = `
+  $('#eviBody').innerHTML = `${ruleBanner(ruleHits(x))}
     <div class="card-meta" style="margin:0"><span class="code" style="font-size:15px">${x.code}</span><span class="chip">${KIND_ICON[x.kind] || ''} ${esc(x.kind)}</span></div>
     <dl class="kv">
       <dt>證據日期</dt><dd>${md(x.date)}（${weekday(x.date)}）</dd>
@@ -1058,6 +1405,9 @@ function openEditor(e, preset = {}) {
   const form = $('#editorForm');
   $('#editorTitle').textContent = e ? `編輯事件 ${e.code}` : (preset.parentId ? '新增後續異動' : '新增事件');
   $('#fType').value = d.type; form.dataset.type = d.type;
+  form.classList.toggle('floating', !!d.floating);
+  $('#fDate').required = !d.floating;
+  $('#floatNote').textContent = d.floating ? `📅 ${ymLabel(ymOf(d.dueDate))}內完成即可，不需填日期（期限 ${md(d.dueDate)}）。完成前每天都會提醒，狀態改為「已完成」會自動記錄完成日期。` : '';
   $('#fDate').value = d.date; $('#fTime').value = d.time; $('#fTitle').value = d.title;
   $('#fCase').value = d.caseCode; $('#fReason').value = d.changeReason;
   $('#fParent').value = d.parentId ? (byId(d.parentId)?.code || '') : '';
@@ -1072,30 +1422,98 @@ function openEditor(e, preset = {}) {
   updateDateLabel(); refreshDatalists(); updateCaseHint();
   $('#editor').showModal();
 }
-function updateDateLabel() { $('#lblDate').textContent = ($('#fType').value === '個案服務' ? '服務日期' : '事件日期') + ' *'; }
+function updateDateLabel() { const t = $('#fType').value; $('#lblDate').textContent = (t === '個案服務' ? '服務日期' : (t === '家訪' || t === '電訪') ? '訪視日期' : '事件日期') + ' *'; }
 function updateCaseHint() {
   const c = lc($('#fCase').value.trim()), hint = $('#caseHint');
   if (!c) { hint.textContent = ''; return; }
   const list = events.filter(e => lc(e.caseCode) === c && (!editing || e.id !== editing.id)).sort(desc);
   hint.textContent = list.length ? `此個案已有 ${list.length} 筆，最近：${md(list[0].date)} ${list[0].title}（${list[0].code}）` : '新個案';
 }
-function addEvRow() {
+function addEvRow(file, kind) {
   const row = document.createElement('div');
   row.className = 'ev-row';
   row.innerHTML = `<button type="button" class="rmRow" title="移除">×</button>
-    <select class="evKind">${EV_KINDS.map(k => `<option>${k}</option>`).join('')}</select>
+    <select class="evKind">${EV_KINDS.map(k => `<option ${k === kind ? 'selected' : ''}>${k}</option>`).join('')}</select>
     <input type="date" class="evDate" value="${$('#fNotice').value || todayStr}" title="證據日期（決定證據編號）">
     <input class="evParty" placeholder="對象／來源（人名、電話、Email）">
     <input class="evSummary full" placeholder="內容摘要（電話紀錄可直接寫通話內容）">
-    <input type="file" class="evFile full" accept="image/*,application/pdf,.eml,.msg,.txt">`;
+    <div class="evPaste full" contenteditable="true" inputmode="none" spellcheck="false">📋 點這裡後貼上圖片（電腦 Ctrl+V／手機長按 →「貼上」）</div>
+    <div class="evOcr full"></div>
+    <div class="evPreview full"></div>
+    <label class="evFileLabel full muted">或選擇檔案：<input type="file" class="evFile" accept="image/*,application/pdf,.eml,.msg,.txt"></label>`;
   $('#evRows').appendChild(row);
+  if (file) setRowFile(row, file);
+  return row;
+}
+/* 把貼上／拖曳／選擇的檔案放進某一列證據，並顯示預覽 */
+const tempEvi = new Map();   // 新增畫面裡、尚未儲存的圖片
+const anyEvi = id => eviById(id) || tempEvi.get(id);
+async function setRowFile(row, file) {
+  const token = uid();
+  Object.assign(row, { _file: file, _blob: null, _tmp: null, _token: token });
+  row.querySelector('.evPaste').textContent = `✓ 已加入：${file.name}（可再貼上替換）`;
+  row.querySelector('.evPaste').classList.add('has');
+  const pv = row.querySelector('.evPreview'), line = row.querySelector('.evOcr');
+  if (!file.type.startsWith('image/')) { pv.innerHTML = ''; line.innerHTML = ''; return; }
+  const blob = await compressImage(file);
+  if (row._token !== token) return;
+  const tmp = { id: 'tmp-' + token, blob, mime: blob.type || file.type, ocr: null };
+  tempEvi.set(tmp.id, tmp);
+  Object.assign(row, { _blob: blob, _tmp: tmp });
+  pv.innerHTML = annotHTML(tmp, 'data-zoom');
+  line.innerHTML = `🔍 正在辨識圖中文字…${ocrWorker ? '' : '（第一次使用需下載辨識資料，約 8MB）'}`;
+  try { tmp.ocr = await recognizeBlob(blob); }
+  catch (err) { tmp.ocr = { status: 'error', err: String(err && err.message || err), at: nowISO() }; }
+  if (row._token !== token) return;
+  paintRow(row);
+}
+function paintRow(row) {
+  const tmp = row._tmp;
+  if (!tmp || !tmp.ocr) return;
+  const line = row.querySelector('.evOcr'), pv = row.querySelector('.evPreview');
+  if (tmp.ocr.status !== 'done') { line.innerHTML = `⚠ 辨識失敗（${esc(tmp.ocr.err)}），儲存後會自動再試一次`; return; }
+  const chips = kwChips(tmp, false);
+  const rh = ruleHits(tmp);
+  if (rh.length) toast('⚠ ' + rh[0].rule.message);
+  line.innerHTML = ruleBanner(rh) + (chips ? `🔑 找到關鍵字：${chips}` : (keywords.length ? '未發現關鍵字' : '已辨識完成（尚未設定關鍵字）'))
+    + `　<a href="#" data-open-kw>設定關鍵字</a>`;
+  pv.innerHTML = annotHTML(tmp, 'data-zoom');
+  paintAnnots(pv);
+}
+const emptyRow = () => $$('#evRows .ev-row').find(r => !r._file);
+function imagesFrom(dt) {
+  const files = [...(dt?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (files.length) return files;
+  return [...(dt?.items || [])].filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+}
+let pasteSeq = 0;
+const namedPaste = f => new File([f], `貼上圖片-${todayStr.replace(/-/g, '')}-${++pasteSeq}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type });
+function attachImages(files, preferRow) {
+  files.forEach((f, i) => {
+    const r = (i === 0 && preferRow) ? preferRow : (emptyRow() || addEvRow(null, 'LINE截圖'));
+    setRowFile(r, f.name && f.name !== 'image.png' ? f : namedPaste(f));
+  });
+  toast(`已加入 ${files.length} 張圖片，儲存後會自動辨識關鍵字`);
+  $$('#evRows .ev-row').at(-1)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+async function pasteFromClipboard() {
+  if (!navigator.clipboard || !navigator.clipboard.read) { toast('這個瀏覽器不支援按鈕貼上，請在虛線框內長按 →「貼上」或按 Ctrl+V'); return; }
+  try {
+    const files = [];
+    for (const item of await navigator.clipboard.read()) {
+      const t = item.types.find(x => x.startsWith('image/'));
+      if (t) files.push(namedPaste(new File([await item.getType(t)], 'clip', { type: t })));
+    }
+    if (!files.length) return toast('剪貼簿裡沒有圖片');
+    attachImages(files);
+  } catch { toast('無法讀取剪貼簿，請在虛線框內長按 →「貼上」或按 Ctrl+V'); }
 }
 async function saveEditor(ev) {
   ev.preventDefault();
   const v = id => $(id).value.trim();
   const type = v('#fType');
   const data = {
-    type, date: v('#fDate'), time: v('#fTime'), title: v('#fTitle'), caseCode: v('#fCase'),
+    type, date: editing && editing.floating ? editing.date : v('#fDate'), time: editing && editing.floating ? '' : v('#fTime'), title: v('#fTitle'), caseCode: v('#fCase'),
     changeReason: type === '個案服務' ? v('#fReason') : '',
     assigner: type === '交辦' ? v('#fAssigner') : '',
     assignedDate: type === '交辦' ? v('#fAssignedDate') : '',
@@ -1117,14 +1535,15 @@ async function saveEditor(ev) {
   try {
     const newEvi = [], codes = evidence.map(x => x.code);
     for (const r of $$('#evRows .ev-row')) {
-      const file = r.querySelector('.evFile').files[0];
+      const file = r._file || r.querySelector('.evFile').files[0];
       const party = r.querySelector('.evParty').value.trim(), summary = r.querySelector('.evSummary').value.trim();
       if (!file && !party && !summary) continue;
       const date = r.querySelector('.evDate').value || data.noticeDate || todayStr;
       const code = nextCode('EV', date, codes); codes.push(code);
       let blob = null, name = '', mime = '';
-      if (file) { blob = file.type.startsWith('image/') ? await compressImage(file) : file; name = file.name; mime = blob.type || file.type; }
-      newEvi.push({ id: uid(), code, eventId: null, kind: r.querySelector('.evKind').value, date, party, summary, name, mime, blob, createdAt: Date.now() });
+      if (file) { blob = r._blob || (file.type.startsWith('image/') ? await compressImage(file) : file); name = file.name; mime = blob.type || file.type; }
+      const preOcr = r._tmp && r._tmp.ocr && r._tmp.ocr.status === 'done' ? r._tmp.ocr : undefined;   // 新增畫面已辨識好的結果直接沿用
+      newEvi.push({ id: uid(), code, eventId: null, kind: r.querySelector('.evKind').value, date, party, summary, name, mime, blob, ocr: preOcr, createdAt: Date.now() });
     }
     let e;
     if (editing) {
@@ -1168,12 +1587,13 @@ async function markDone(id) { const e = byId(id); if (e) { await applyChange(e, 
 function notifyIfNeeded(force) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const al = alertList();
-  if (!al.length) return;
+  if (!al.length && !contractAlerts().length) return;
   let last = ''; try { last = localStorage.getItem('pc-notified') || ''; } catch {}
   if (!force && last === todayStr) return;
-  const c = { over: 0, soon: 0, unconf: 0 };
-  al.forEach(a => a.info.forEach(i => c[i.lvl]++));
-  new Notification('行事曆提醒', { body: `逾期 ${c.over} 件、即將到期 ${c.soon} 件、交辦未確認 ${c.unconf} 件` });
+  const c = { over: 0, soon: 0, unconf: 0, daily: 0, rule: 0 };
+  al.forEach(a => a.info.forEach(i => c[i.lvl] = (c[i.lvl] || 0) + 1));
+  const ca = contractAlerts();
+  new Notification('行事曆提醒', { body: [c.rule && `⚠ 不可用BA碼 ${c.rule} 件`, ca.length && `簽約期到期 ${ca.length} 位`, c.over && `逾期 ${c.over} 件`, c.soon && `即將到期 ${c.soon} 件`, c.daily && `本月待完成 ${c.daily} 件`, c.unconf && `交辦未確認 ${c.unconf} 件`].filter(Boolean).join('、') });
   try { localStorage.setItem('pc-notified', todayStr); } catch {}
 }
 /* 跨日自動更新：日期變了就切到新的一天／月份，並重新計算逾期 */
@@ -1201,8 +1621,74 @@ let keywords = [];               // [{text, color}]
 const isImg = x => !!x.blob && (x.mime || '').startsWith('image/');
 const normKw = s => String(s || '').replace(/\s+/g, '').toLowerCase();
 
-async function loadKeywords() { const m = await P(store('meta').get('keywords')); keywords = m ? m.list : []; }
+async function loadKeywords() {
+  const m = await P(store('meta').get('keywords')); keywords = m ? m.list : [];
+  const r = await P(store('meta').get('rules')); if (r) rules = r.list;
+  const c = await P(store('meta').get('contracts')); contracts = c ? c.list : [];
+}
 async function saveKeywords() { await dbPut('meta', { key: 'keywords', list: keywords }); boxCache.clear(); softRefresh(); renderKwDlg(); }
+
+/* ===== 高優先警示規則（例：外看休假／不在 → 不可用 BA 碼）=====
+   「主詞」與「狀態」出現在同一句、相距不超過 window 個字，就觸發 */
+const RULE_COLOR = '#d50000';
+const DEFAULT_RULES = [{
+  name: '外看休假／不在', badge: '不可用BA碼',
+  subjects: ['外看', '外勞', '外籍看護', '看護', '移工', '外傭', '印傭', '菲傭', '越傭'],
+  conditions: ['休假', '請假', '放假', '不在', '返國', '回國', '離開', '沒來', '不來', '休息', '外出'],
+  window: 5, message: '外看休假／不在期間，提醒：不可使用 BA 碼'
+}];
+let rules = DEFAULT_RULES.map(r => ({ ...r }));
+async function saveRules() { await dbPut('meta', { key: 'rules', list: rules }); boxCache.clear(); softRefresh(); }
+function lineStr(ln) {
+  const chars = []; let str = '';
+  ln.s.forEach((sym, si) => { for (const ch of String(sym[0]).replace(/\s+/g, '').toLowerCase()) { str += ch; chars.push(si); } });
+  return { str, chars };
+}
+const findAll = (str, w) => { const r = []; let i = str.indexOf(w); while (i >= 0) { r.push(i); i = str.indexOf(w, i + 1); } return r; };
+function rulePairs(str, rule) {
+  const spans = [];
+  for (const sw of rule.subjects.map(normKw).filter(Boolean)) for (const si of findAll(str, sw))
+    for (const cw of rule.conditions.map(normKw).filter(Boolean)) for (const ci of findAll(str, cw)) {
+      const sEnd = si + sw.length, cEnd = ci + cw.length;
+      if (ci >= sEnd && ci - sEnd <= (rule.window ?? 10)) spans.push([si, cEnd - 1]);
+      else if (si >= cEnd && si - cEnd <= 3) spans.push([ci, sEnd - 1]);   // 例：「休假的外勞」
+    }
+  spans.sort((a, b) => a[0] - b[0] || (a[1] - a[0]) - (b[1] - b[0]));
+  const out = [];
+  for (const sp of spans) if (!out.length || sp[0] > out[out.length - 1][1]) out.push(sp);
+  return out;
+}
+/* 一筆證據觸發了哪些規則：[{rule, line, from, to, text}]，line = -1 表示無法定位（跨行或文字欄位） */
+function ruleHits(x) {
+  const out = [];
+  if (!rules.length || !x) return out;
+  if (x.ocr && x.ocr.status === 'done') {
+    x.ocr.lines.forEach((ln, li) => {
+      const { str, chars } = lineStr(ln);
+      rules.forEach(r => rulePairs(str, r).forEach(([a, b]) => out.push({ rule: r, line: li, from: chars[a], to: chars[b], text: str.slice(a, b + 1) })));
+    });
+    if (!out.length) {   // 被換行拆開的情況
+      const all = x.ocr.lines.map(l => lineStr(l).str).join('');
+      rules.forEach(r => rulePairs(all, r).forEach(([a, b]) => out.push({ rule: r, line: -1, text: all.slice(a, b + 1) })));
+    }
+  }
+  const t = normKw(`${x.summary || ''}${x.party || ''}`);
+  rules.forEach(r => rulePairs(t, r).forEach(([a, b]) => out.push({ rule: r, line: -1, text: t.slice(a, b + 1) })));
+  return out;
+}
+function eventRuleHits(e) {
+  const out = eviOf(e).flatMap(ruleHits);
+  const t = normKw(`${e.title}${e.note}`);
+  rules.forEach(r => rulePairs(t, r).forEach(([a, b]) => out.push({ rule: r, line: -1, text: t.slice(a, b + 1) })));
+  return out;
+}
+function ruleBanner(hits) {
+  if (!hits.length) return '';
+  const byRule = new Map();
+  hits.forEach(h => { if (!byRule.has(h.rule)) byRule.set(h.rule, new Set()); byRule.get(h.rule).add(h.text); });
+  return [...byRule].map(([r, texts]) => `<div class="rule-alert">⚠ <b>${esc(r.message)}</b><div class="small">偵測到：${[...texts].map(t => `「${esc(t)}」`).join('、')}</div></div>`).join('');
+}
+const ruleChip = x => ruleHits(x).length ? `<span class="kw" style="background:${RULE_COLOR}">⚠ ${esc(ruleHits(x)[0].rule.badge || '警示')}</span>` : '';
 
 /* 文字比對：每一行把字元串起來找關鍵字，回傳 [{kw, line, from, to}]（from/to 為字元索引） */
 function textMatches(x) {
@@ -1227,9 +1713,9 @@ function kwCounts(x) {
   return c;
 }
 const kwChip = k => `<span class="kw" style="background:${k.color}">${esc(k.text)}</span>`;
-function kwChips(x) {
+function kwChips(x, withRule = true) {
   const c = kwCounts(x);
-  return keywords.filter(k => c.has(k.text)).map(k => `<span class="kw" style="background:${k.color}">${esc(k.text)}${c.get(k.text) > 1 ? ' ×' + c.get(k.text) : ''}</span>`).join(' ');
+  return (withRule && ruleChip(x) ? ruleChip(x) + ' ' : '') + keywords.filter(k => c.has(k.text)).map(k => `<span class="kw" style="background:${k.color}">${esc(k.text)}${c.get(k.text) > 1 ? ' ×' + c.get(k.text) : ''}</span>`).join(' ');
 }
 
 /* 框線位置校正：辨識引擎給的字元座標常偏移，對照圖片上實際字跡把框對齊 */
@@ -1289,9 +1775,12 @@ function snapBox(img, lineBox, x0, x1, cjkChars) {
 }
 const boxCache = new Map();
 async function boxesFor(x) {
-  const key = x.id + '|' + keywords.map(k => k.text + k.color).join(',');
+  const key = x.id + '|' + keywords.map(k => k.text + k.color).join(',') + '|' + JSON.stringify(rules);
   if (boxCache.has(key)) return boxCache.get(key);
-  const ms = textMatches(x);
+  const ms = [
+    ...ruleHits(x).filter(h => h.line >= 0).map(h => ({ ...h, strong: true, kw: { text: '⚠ ' + (h.rule.badge || '警示'), color: RULE_COLOR, len: h.text.length } })),
+    ...textMatches(x)
+  ];
   let out = [];
   if (ms.length) {
     let img = null;
@@ -1299,8 +1788,9 @@ async function boxesFor(x) {
     out = ms.map(m => {
       const ln = x.ocr.lines[m.line], a = ln.s[m.from], b = ln.s[m.to];
       const raw = [Math.min(a[1], b[1]), ln.b[1], Math.max(a[3], b[3]), ln.b[3]];
-      const cjk = /^[\u3400-\u9fff\uf900-\ufaff]+$/.test(normKw(m.kw.text)) ? normKw(m.kw.text).length : 0;
-      return { kw: m.kw, box: img ? snapBox(img, ln.b, raw[0], raw[2], cjk) : [raw[0], Math.min(a[2], b[2]), raw[2], Math.max(a[4], b[4])] };
+      const cjk = m.strong ? (/^[\u3400-\u9fff\uf900-\ufaff]+$/.test(m.text) ? m.text.length : 0)
+        : (/^[\u3400-\u9fff\uf900-\ufaff]+$/.test(normKw(m.kw.text)) ? normKw(m.kw.text).length : 0);
+      return { kw: m.kw, strong: !!m.strong, box: img ? snapBox(img, ln.b, raw[0], raw[2], cjk) : [raw[0], Math.min(a[2], b[2]), raw[2], Math.max(a[4], b[4])] };
     });
   }
   boxCache.set(key, out);
@@ -1314,12 +1804,12 @@ function annotHTML(x, extraAttr = '') {
 }
 async function paintAnnots(root) {
   for (const el of root.querySelectorAll('[data-annot]')) {
-    const x = eviById(el.dataset.annot);
+    const x = anyEvi(el.dataset.annot);
     if (!x || !x.ocr || x.ocr.status !== 'done') continue;
     const boxes = await boxesFor(x);
     const sw = Math.max(3, Math.round(x.ocr.w / 250)), pad = Math.round(sw * 2.2), fs = Math.max(12, Math.round(x.ocr.w / 75));
-    el.querySelector('svg').innerHTML = boxes.map(({ kw, box: [a, b, c, d] }) => `
-      <rect x="${a - pad}" y="${b - pad}" width="${c - a + pad * 2}" height="${d - b + pad * 2}" rx="${pad * 2}" fill="none" stroke="${kw.color}" stroke-width="${sw}"/>
+    el.querySelector('svg').innerHTML = boxes.map(({ kw, strong, box: [a, b, c, d] }) => `
+      <rect x="${a - pad}" y="${b - pad}" width="${c - a + pad * 2}" height="${d - b + pad * 2}" rx="${pad * 2}" fill="${strong ? 'rgba(213,0,0,.12)' : 'none'}" stroke="${kw.color}" stroke-width="${strong ? sw * 1.6 : sw}"/>
       <rect x="${a - pad}" y="${Math.max(0, b - pad - fs * 1.4)}" width="${fs * (kw.text.length + 0.8)}" height="${fs * 1.4}" rx="${fs * 0.3}" fill="${kw.color}" fill-opacity=".92"/>
       <text x="${a - pad + fs * 0.4}" y="${Math.max(0, b - pad - fs * 1.4) + fs * 1.05}" font-size="${fs}" fill="#fff" font-family="sans-serif">${esc(kw.text)}</text>`).join('');
   }
@@ -1331,8 +1821,8 @@ async function downloadAnnotated(x) {
   const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
   const boxes = await boxesFor(x);
   const sw = Math.max(3, Math.round(bmp.width / 250)), pad = Math.round(sw * 2.2), fs = Math.max(12, Math.round(bmp.width / 75));
-  boxes.forEach(({ kw, box: [a, b, cc, d] }) => {
-    ctx.strokeStyle = kw.color; ctx.lineWidth = sw;
+  boxes.forEach(({ kw, strong, box: [a, b, cc, d] }) => {
+    ctx.strokeStyle = kw.color; ctx.lineWidth = strong ? sw * 1.6 : sw;
     ctx.beginPath(); rr(ctx, a - pad, b - pad, cc - a + pad * 2, d - b + pad * 2, pad * 2); ctx.stroke();
     const ty = Math.max(0, b - pad - fs * 1.4);
     ctx.fillStyle = kw.color; ctx.beginPath(); rr(ctx, a - pad, ty, fs * (kw.text.length + 0.8), fs * 1.4, fs * 0.3); ctx.fill();
@@ -1368,6 +1858,23 @@ function showOcrStatus() {
   el.textContent = `🔍 辨識截圖文字中 ${x ? x.code : ''}${ocrQueue.length ? `（還有 ${ocrQueue.length} 張）` : ''}${ocrWorker ? '' : '・第一次使用需下載辨識資料（約 8MB）'}`;
   el.classList.remove('hidden');
 }
+/* 辨識一張圖片（排隊執行，避免同時佔用辨識程式） */
+let ocrChain = Promise.resolve();
+function recognizeBlob(blob) {
+  const job = ocrChain.then(async () => {
+    const w = await getWorker();
+    const { data } = await w.recognize(blob, {}, { blocks: true, text: true });
+    const bmp = await createImageBitmap(blob);
+    const lines = [];
+    for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+      const s = l.words.flatMap(wd => wd.symbols || []).map(sy => [sy.text, sy.bbox.x0, sy.bbox.y0, sy.bbox.x1, sy.bbox.y1]);
+      if (s.length) lines.push({ b: [l.bbox.x0, l.bbox.y0, l.bbox.x1, l.bbox.y1], s });
+    }
+    return { status: 'done', w: bmp.width, h: bmp.height, at: nowISO(), text: lines.map(l => l.s.map(s => s[0]).join('')).join('\n'), lines };
+  });
+  ocrChain = job.catch(() => {});
+  return job;
+}
 async function runOCR() {
   if (ocrBusy) return;
   ocrBusy = true;
@@ -1376,24 +1883,16 @@ async function runOCR() {
     if (!x) continue;
     ocrCurrent = id; showOcrStatus();
     try {
-      const w = await getWorker();
-      const { data } = await w.recognize(x.blob, {}, { blocks: true, text: true });
-      const bmp = await createImageBitmap(x.blob);
-      const lines = [];
-      for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
-        const s = l.words.flatMap(wd => wd.symbols || []).map(sy => [sy.text, sy.bbox.x0, sy.bbox.y0, sy.bbox.x1, sy.bbox.y1]);
-        if (s.length) lines.push({ b: [l.bbox.x0, l.bbox.y0, l.bbox.x1, l.bbox.y1], s });
-      }
-      x.ocr = { status: 'done', w: bmp.width, h: bmp.height, at: nowISO(),
-        text: lines.map(l => l.s.map(s => s[0]).join('')).join('\n'), lines };
+      x.ocr = await recognizeBlob(x.blob);
     } catch (err) {
       x.ocr = { status: 'error', err: String(err && err.message || err), at: nowISO() };
     }
     await dbPut('evidence', x);
     [...boxCache.keys()].forEach(k => { if (k.startsWith(id + '|')) boxCache.delete(k); });
     ocrCurrent = null;
-    const hits = kwChips(x);
-    if (hits) toast(`${x.code} 找到關鍵字`);
+    const rh = ruleHits(x);
+    if (rh.length) toast(`⚠ ${x.code}：${rh[0].rule.message}`);
+    else if (kwChips(x)) toast(`${x.code} 找到關鍵字`);
     softRefresh();
   }
   ocrBusy = false; showOcrStatus();
@@ -1416,6 +1915,16 @@ function renderKwDlg() {
     const n = done.filter(x => kwCounts(x).has(k.text)).length;
     return `<span class="kw-item"><span class="kw" style="background:${k.color}">${esc(k.text)}</span><span class="muted">${n} 張圖片</span><button data-kw-del="${i}" title="刪除">×</button></span>`;
   }).join('') : '<span class="muted">尚未設定關鍵字</span>';
+  $('#ruleList').innerHTML = rules.map((r, i) => `<div class="rule-box" data-rule="${i}">
+    <div class="grid2"><div class="field"><label>規則名稱</label><input class="rName" value="${esc(r.name)}"></div>
+      <div class="field"><label>標籤文字</label><input class="rBadge" value="${esc(r.badge)}"></div></div>
+    <div class="field"><label>主詞（任一）</label><input class="rSub" value="${esc(r.subjects.join('，'))}"></div>
+    <div class="field"><label>狀態（任一）</label><input class="rCond" value="${esc(r.conditions.join('，'))}"></div>
+    <div class="grid2"><div class="field"><label>最多相距幾個字</label><input class="rWin" type="number" min="0" max="30" value="${r.window ?? 10}"></div>
+      <div class="field"><label>觸發的圖片數</label><div style="padding:8px 0">${evidence.filter(x => ruleHits(x).some(h => h.rule === r)).length} 張</div></div></div>
+    <div class="field"><label>提醒訊息</label><input class="rMsg" value="${esc(r.message)}"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="danger" data-rule-del="${i}">刪除規則</button><button class="primary" data-rule-save="${i}">儲存規則</button></div>
+  </div>`).join('') || '<p class="muted">沒有警示規則</p>';
   const todo = imgs.filter(x => !x.ocr || x.ocr.status !== 'done').length;
   $('#kwOcrInfo').innerHTML = `<span class="muted">圖片證據 ${imgs.length} 張，已辨識 ${done.length} 張</span>${todo ? ` <button id="kwOcrAll">辨識其餘 ${todo} 張</button>` : ''}`;
 }
@@ -1430,21 +1939,29 @@ async function addKeyword() {
 }
 
 /* 局部更新：辨識完成或關鍵字變更時，不打斷正在輸入的欄位 */
+function updateBadge() {
+  const n = alertLines().length;
+  $('#alertCount').textContent = n;
+  $('#alertBtn').classList.toggle('has', n > 0);
+}
 function softRefresh() {
+  updateBadge();
   const r = $('#results');
   if (view === 'search') render();
   else if (r && VIEWS[view] && VIEWS[view].results) r.innerHTML = VIEWS[view].results();
   else if (view === 'evidence' || view === 'calendar') render();
+  if ($('#groupDlg').open && currentGroup) openGroup(currentGroup.date, currentGroup.type, currentGroup.alert);
   if ($('#eventDlg').open && currentEventId) { const st = $('#eventBody').scrollTop; openEvent(currentEventId); $('#eventBody').scrollTop = st; }
   if ($('#eviDlg').open && currentEviId) openEvidence(currentEviId, true);
   if ($('#lightbox').open) paintAnnots($('#lightBody'));
+  if ($('#editor').open) $$('#evRows .ev-row').forEach(paintRow);   // 新增畫面裡的圖片也跟著關鍵字更新
   renderKwDlg();
 }
 
 /* ================= 匯出／匯入 ================= */
 async function exportData() {
   const out = {
-    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs,
+    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts,
     evidence: await Promise.all(evidence.map(async x => { const { blob, ...rest } = x; return { ...rest, data: blob ? await blobToDataURL(blob) : null }; }))
   };
   const a = document.createElement('a');
@@ -1469,6 +1986,10 @@ async function importData(file) {
     for (const x of evi) await dbPut('evidence', x);
     for (const e of evs) await dbPut('events', e);
     for (const l of lg) await dbPut('logs', l);
+    if (Array.isArray(data.keywords)) { data.keywords.forEach(k => { if (!keywords.some(x => normKw(x.text) === normKw(k.text))) keywords.push(k); }); await dbPut('meta', { key: 'keywords', list: keywords }); }
+    if (Array.isArray(data.rules) && data.rules.length) { rules = data.rules; await dbPut('meta', { key: 'rules', list: rules }); }
+    if (Array.isArray(data.contracts)) { data.contracts.forEach(c => { const i = contracts.findIndex(x => x.id === c.id); if (i >= 0) contracts[i] = c; else contracts.push(c); }); await saveContracts(); }
+    boxCache.clear();
     await loadAll();
     refresh();
     evidence.forEach(x => { if (isImg(x) && !x.ocr) enqueueOCR(x); });
@@ -1477,6 +1998,8 @@ async function importData(file) {
 }
 
 /* ================= 事件綁定 ================= */
+let lastDayClick = { date: '', at: 0 };
+const isDesktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 document.addEventListener('click', async ev => {
   const t = ev.target;
   let el;
@@ -1489,6 +2012,17 @@ document.addEventListener('click', async ev => {
     return render();
   }
   if ((el = t.closest('[data-date]'))) {
+    // 電腦版：同一天快速點兩下 → 直接開新增視窗（月曆點一下會重畫，所以自己判斷雙擊）
+    const now = Date.now();
+    // 點上／下個月的灰色日期時，第一下會換月、格子位置改變，所以第二下以第一下的日期為準
+    if (isDesktop() && now - lastDayClick.at < 450 && (lastDayClick.date === el.dataset.date || lastDayClick.monthChanged)) {
+      const d = lastDayClick.date;
+      lastDayClick = { date: '', at: 0 };
+      selected = d; render();
+      return openEditor(null, { date: d });
+    }
+    const [cy, cm] = el.dataset.date.split('-').map(Number);
+    lastDayClick = { date: el.dataset.date, at: now, monthChanged: cy !== viewY || cm - 1 !== viewM };
     selected = el.dataset.date;
     const [y, m] = selected.split('-').map(Number);
     viewY = y; viewM = m - 1;   // 點到上/下個月的日期時自動切換月份
@@ -1505,7 +2039,7 @@ document.addEventListener('click', async ev => {
   if ((el = t.closest('[data-done]'))) return markDone(el.dataset.done);
   if ((el = t.closest('[data-kind]'))) { filters.evidence.kind = el.dataset.kind; return render(); }
   if ((el = t.closest('[data-zoom]'))) {
-    const annot = el.closest('[data-annot]'), x = annot && eviById(annot.dataset.annot);
+    const annot = el.closest('[data-annot]'), x = annot && anyEvi(annot.dataset.annot);
     $('#lightBody').innerHTML = x ? `<div class="${showBoxes ? '' : 'hide-boxes'}">${annotHTML(x)}</div>` : `<img src="${el.src}" alt="">`;
     $('#lightbox').showModal();
     return paintAnnots($('#lightBody'));
@@ -1515,6 +2049,20 @@ document.addEventListener('click', async ev => {
   if ((el = t.closest('[data-kwf]'))) { filters.evidence.kw = filters.evidence.kw === el.dataset.kwf ? '' : el.dataset.kwf; return render(); }
   if ((el = t.closest('[data-ocr-redo]'))) { const x = eviById(el.dataset.ocrRedo); enqueueOCR(x, true); return openEvidence(x.id, true); }
   if ((el = t.closest('[data-ocr-dl]'))) return downloadAnnotated(eviById(el.dataset.ocrDl));
+  if (t.id === 'contractAdd') return addContract();
+  if ((el = t.closest('[data-group]'))) return openGroup(el.dataset.gdate || todayStr, el.dataset.group, !!el.dataset.galert);
+  if ((el = t.closest('[data-c-extend]'))) return extendContract(el.dataset.cExtend, 6);
+  if ((el = t.closest('[data-c-close]'))) return closeContract(el.dataset.cClose);
+  if ((el = t.closest('[data-c-reopen]'))) return reopenContract(el.dataset.cReopen);
+  if ((el = t.closest('[data-rule-save]'))) {
+    const box = el.closest('[data-rule]'), i = +el.dataset.ruleSave, q = c => box.querySelector(c).value.trim();
+    const split = v => v.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
+    rules[i] = { name: q('.rName') || '警示', badge: q('.rBadge') || '警示', subjects: split(q('.rSub')), conditions: split(q('.rCond')),
+      window: Math.max(0, Math.min(30, parseInt(q('.rWin'), 10) || 0)), message: q('.rMsg') || q('.rName') };
+    await saveRules(); return toast('警示規則已儲存');
+  }
+  if ((el = t.closest('[data-rule-del]'))) { if (confirm('確定刪除這條警示規則？')) { rules.splice(+el.dataset.ruleDel, 1); await saveRules(); } return; }
+  if (t.id === 'ruleAdd') { rules.push({ name: '新規則', badge: '注意', subjects: [], conditions: [], window: 10, message: '請注意' }); return saveRules(); }
   if (t.id === 'kwOcrAll') { evidence.forEach(x => { if (isImg(x) && (!x.ocr || x.ocr.status !== 'done')) enqueueOCR(x, true); }); return renderKwDlg(); }
   if (t.id === 'clearSearch') { $('#q').value = ''; searchQ = ''; view = lastView; return render(); }
   if (t.id === 'saveLog') return saveLog();
@@ -1537,6 +2085,8 @@ function onFilter(ev) {
     case 'caseText': filters.caseText = t.value; break;
     case 'chgDate': filters.changes.date = t.value; break;
     case 'chgText': filters.changes.text = t.value; break;
+    case 'cFltStatus': filters.contracts.status = t.value; render(); return;
+    case 'cFltText': if (ev.type === 'change') { filters.contracts.text = t.value; render(); } return;
     case 'logDate': if (ev.type === 'change' && t.value) { filters.logDate = t.value; selected = t.value; render(); } return;
     default: return;
   }
@@ -1569,7 +2119,37 @@ fillSelect('#fType', TYPES); fillSelect('#fSource', SOURCES, '（未填）'); fi
 $('#fType').addEventListener('change', () => { $('#editorForm').dataset.type = $('#fType').value; updateDateLabel(); });
 $('#fCase').addEventListener('input', updateCaseHint);
 $('#fConfirmed').addEventListener('change', () => { if ($('#fConfirmed').checked && !$('#fConfirmedDate').value) $('#fConfirmedDate').value = todayStr; });
-$('#addEvRow').onclick = addEvRow;
+$('#addEvRow').onclick = () => addEvRow();
+$('#pasteEv').onclick = pasteFromClipboard;
+// 編輯視窗內貼上圖片
+$('#editor').addEventListener('paste', ev => {
+  const imgs = imagesFrom(ev.clipboardData);
+  if (!imgs.length) return;
+  ev.preventDefault();
+  attachImages(imgs, ev.target.closest && ev.target.closest('.ev-row'));
+});
+// 虛線框只接受貼上，不能打字
+$('#evRows').addEventListener('beforeinput', ev => { if (ev.target.classList.contains('evPaste')) ev.preventDefault(); });
+$('#evRows').addEventListener('change', ev => { if (ev.target.classList.contains('evFile') && ev.target.files[0]) setRowFile(ev.target.closest('.ev-row'), ev.target.files[0]); });
+// 拖曳圖片進編輯視窗
+$('#editor').addEventListener('dragover', ev => { if ([...(ev.dataTransfer?.types || [])].includes('Files')) ev.preventDefault(); });
+$('#editor').addEventListener('drop', ev => {
+  const files = [...(ev.dataTransfer?.files || [])];
+  if (!files.length) return;
+  ev.preventDefault();
+  const row = ev.target.closest && ev.target.closest('.ev-row');
+  files.forEach((f, i) => setRowFile((i === 0 && row) || emptyRow() || addEvRow(null, f.type.startsWith('image/') ? 'LINE截圖' : '文件'), f));
+  toast(`已加入 ${files.length} 個檔案`);
+});
+// 在主畫面直接 Ctrl+V：自動開新事件並帶入圖片
+document.addEventListener('paste', ev => {
+  if (document.querySelector('dialog[open]') || (ev.target.closest && ev.target.closest('input,textarea'))) return;
+  const imgs = imagesFrom(ev.clipboardData);
+  if (!imgs.length) return;
+  ev.preventDefault();
+  openEditor(null, { date: selected });
+  attachImages(imgs);
+});
 $('#evRows').addEventListener('click', ev => { if (ev.target.classList.contains('rmRow')) ev.target.closest('.ev-row').remove(); });
 $('#editorForm').addEventListener('submit', saveEditor);
 $('#cancelEdit').onclick = () => $('#editor').close();
@@ -1590,6 +2170,12 @@ $('#btnExport').onclick = exportData;
 $('#btnImport').onclick = () => $('#importFile').click();
 $('#importFile').addEventListener('change', ev => { if (ev.target.files[0]) importData(ev.target.files[0]); ev.target.value = ''; });
 
+$('#gClose').onclick = () => { $('#groupDlg').close(); currentGroup = null; };
+$('#gDoneSel').onclick = doneSelected;
+$('#groupBody').addEventListener('change', ev => {
+  if (ev.target.id === 'gAll') $$('#groupBody .gSel').forEach(c => c.checked = ev.target.checked);
+  if (ev.target.id === 'gShowDone') { gShowDone = ev.target.checked; openGroup(currentGroup.date, currentGroup.type, currentGroup.alert); }
+});
 $('#kwAdd').onclick = addKeyword;
 $('#kwInput').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); addKeyword(); } });
 $('#kwClose').onclick = () => $('#kwDlg').close();
@@ -1637,6 +2223,7 @@ $('#main').addEventListener('touchend', ev => {
   await loadAll();
   await loadKeywords();
   await migrateV1();
+  await migrateContracts();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   render();
   notifyIfNeeded();
