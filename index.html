@@ -136,10 +136,11 @@
   .dlg-foot .left{margin-right:auto}
   .field{margin-bottom:12px}
   .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  input,select,textarea{min-width:0;max-width:100%}
   @media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
-  fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 0;margin:0 0 12px}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 0;margin:0 0 12px;min-width:0}
   legend{font-size:13px;color:var(--muted);padding:0 6px}
   .only-case,.only-assign,.only-edit{display:none}
   #editorForm[data-type="個案服務"] .only-case{display:block}
@@ -250,7 +251,13 @@
     .dlg-foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:6px}
     .dlg-foot button{flex:1 1 auto;padding:10px 8px}
     .dlg-foot .left{margin-right:0}
-    .grid3{grid-template-columns:1fr 1fr}
+    .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    /* iPhone Safari 的日期／時間欄位有固定最小寬度、空白時高度會縮小，統一成一般輸入框 */
+    input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px;line-height:1.3;text-align:left;background:#fff}
+    input::-webkit-date-and-time-value{text-align:left;margin:0}
+    input[type=text],input:not([type]),input[type=search],select{min-height:44px}
+    .field label{min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    fieldset{padding:8px 10px 0}
     .ev-row{grid-template-columns:1fr 1fr;padding-top:30px}
     .ev-row .rmRow{top:4px;right:4px}
     .ev-row .evParty{grid-column:1/-1}
@@ -293,12 +300,12 @@
       <div class="grid3">
         <div class="field"><label for="fType">類型</label><select id="fType"></select></div>
         <div class="field"><label for="fDate" id="lblDate">事件日期 *</label><input type="date" id="fDate" required></div>
-        <div class="field"><label for="fTime">時間（可留空）</label><input type="time" id="fTime"></div>
+        <div class="field"><label for="fTime">時間（可空白）</label><input type="time" id="fTime"></div>
       </div>
       <div class="field"><label for="fTitle">事由 *</label><input id="fTitle" list="titleList" required placeholder="例如：個案服務異動、家訪、補件"></div>
       <div class="grid2">
         <div class="field"><label for="fCase">個案代碼</label><input id="fCase" list="caseList" placeholder="例如 C-0123"><div class="hint" id="caseHint"></div></div>
-        <div class="field"><label for="fParent">前一事件編號（此筆是哪一筆的後續異動）</label><input id="fParent" list="parentList" placeholder="EVT-…"></div>
+        <div class="field"><label for="fParent">前一事件編號</label><input id="fParent" list="parentList" placeholder="後續異動才填 EVT-…"></div>
       </div>
       <div class="field only-case"><label for="fReason">異動原因</label><input id="fReason" placeholder="例如：案主住院，服務改期"></div>
       <fieldset class="only-assign"><legend>交辦資訊</legend>
@@ -316,7 +323,7 @@
         </div>
       </fieldset>
       <div class="grid2">
-        <div class="field"><label for="fDue">到期日（處理期限）</label><input type="date" id="fDue"></div>
+        <div class="field"><label for="fDue">到期日／處理期限</label><input type="date" id="fDue"></div>
         <div class="field"><label for="fStatus">狀態</label><select id="fStatus"></select></div>
       </div>
       <div class="field"><label for="fNote">備註</label><textarea id="fNote" placeholder="內容、地點、聯絡對象…"></textarea></div>
