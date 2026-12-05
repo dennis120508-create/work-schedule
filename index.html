@@ -320,6 +320,41 @@
   .sh-row.done input:not([type=checkbox]){color:#a3a7ad}
   .sh-row.done .sh-name{text-decoration:line-through;font-weight:400}
   @media (max-width:640px){.sh-row{grid-template-columns:auto 1fr auto}.sh-row .sh-time{grid-column:2/3}.sh-row .lv-del{grid-row:1;grid-column:3}.sh-row .sh-work,.sh-row .sh-note{grid-column:2/4}}
+  body.locked > :not(#lock):not(script){visibility:hidden}
+  .lock{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+  body.locked .lock{display:flex}
+  .lock-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 24px;width:min(340px,100%);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+  .lock-icon{font-size:40px}
+  .lock-box h2{font-size:18px}
+  .lock-box input{text-align:center;font-size:22px!important;letter-spacing:6px;padding:10px}
+  .lock-box button{width:100%;margin-top:12px;padding:11px;font-size:16px}
+  .lock-err{color:var(--red);min-height:1.4em;margin-top:8px;font-size:14px}
+  .lock-box.shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+  body[data-view="notes"] .fab{display:none!important}
+  .notes-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  @media (max-width:800px){.notes-layout{grid-template-columns:1fr}.nb-list{max-height:180px;overflow:auto}}
+  .notes-side input[type=search]{margin-bottom:10px}
+  .nb-item{padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .nb-item:hover{background:#f6f5f0}
+  .nb-item.active{background:var(--accent-soft);border-color:#b9d8cc}
+  .nb-head{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .nb-title{font-size:19px!important;font-weight:700;border-color:transparent!important;padding-left:2px!important}
+  .nb-title:focus{border-color:var(--line)!important}
+  .np-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:8px;scrollbar-width:thin}
+  .np-tab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#f4f2ec;padding:7px 14px;margin-bottom:-2px;color:var(--muted)}
+  .np-tab.active{background:#fff;color:var(--ink);font-weight:600;border-color:var(--line);border-bottom:2px solid #fff}
+  .np-tab.np-add{background:none;border-style:dashed;color:var(--accent);font-weight:700}
+  .note-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .note-tools button,.note-file{padding:5px 10px;font-size:13.5px}
+  .note-file{border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .note-tools-r{margin-left:auto;display:flex;gap:6px}
+  .note-editor{min-height:380px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff;line-height:1.75;font-size:15.5px;outline:none;overflow-wrap:anywhere}
+  .note-editor:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .note-editor:empty::before{content:attr(data-placeholder);color:#b5b1a8}
+  .note-editor img{max-width:100%;border-radius:8px;border:1px solid var(--line);margin:6px 0;display:block;cursor:zoom-in}
+  .note-editor h3{font-size:18px;margin:10px 0 4px}
+  @media (max-width:640px){.note-editor{min-height:300px;padding:12px}.note-tools-r{margin-left:0}}
   .rule-alert{background:#fdecea;border:2px solid #d50000;color:#a00000;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.5}
   .rule-alert .small{color:#7a2a2a;margin-top:2px}
   .b-rule{background:#d50000;color:#fff;font-weight:700}
@@ -410,7 +445,18 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
+<!-- 開啟密碼 -->
+<div id="lock" class="lock">
+  <form id="lockForm" class="lock-box" autocomplete="off">
+    <div class="lock-icon">🔒</div>
+    <h2>行事曆與事件追蹤</h2>
+    <p class="muted" style="margin:6px 0 16px">請輸入密碼</p>
+    <input type="password" id="lockPw" inputmode="numeric" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
+    <div id="lockErr" class="lock-err"></div>
+    <button class="primary" id="lockBtn" type="submit">解鎖</button>
+  </form>
+</div>
 
 <header>
   <h1>📅 行事曆與事件追蹤</h1>
@@ -421,6 +467,8 @@
   <details class="more"><summary>⋯</summary>
     <div class="menu">
       <button data-open-kw>🔑 關鍵字設定</button>
+      <button id="btnLockNow">🔒 立即鎖定</button>
+      <button id="btnPwChange">🔑 變更密碼</button>
       <button id="btnExport">匯出備份</button>
       <button id="btnImport">匯入備份</button>
     </div>
@@ -583,6 +631,20 @@
   <div class="dlg-foot"><button class="left" id="shClose">關閉</button><button class="danger" id="shVoid">作廢此清單</button></div>
 </dialog>
 <datalist id="workList"><option value="特殊狀況處理"><option value="請假確認"><option value="人力調度"><option value="臨時工作安排"><option value="其他需追蹤事項"></datalist>
+
+<!-- 變更密碼 -->
+<dialog id="pwDlg">
+  <form id="pwForm">
+    <div class="dlg-body">
+      <h3 style="margin-top:0;font-size:18px" tabindex="-1" autofocus>🔑 變更密碼</h3>
+      <div class="field"><label for="pwOld">目前密碼</label><input type="password" id="pwOld" inputmode="numeric" required></div>
+      <div class="field"><label for="pwNew">新密碼（至少 4 碼）</label><input type="password" id="pwNew" inputmode="numeric" required minlength="4"></div>
+      <div class="field"><label for="pwNew2">再輸入一次新密碼</label><input type="password" id="pwNew2" inputmode="numeric" required minlength="4"></div>
+      <p class="muted small">密碼只存在這台裝置的瀏覽器。在其他裝置上，仍要用原本的密碼解鎖，直到在那台裝置上也變更。</p>
+    </div>
+    <div class="dlg-foot"><button type="button" id="pwCancel">取消</button><button type="submit" class="primary">儲存新密碼</button></div>
+  </form>
+</dialog>
 
 <!-- 每月固定排程：單月紀錄 -->
 <dialog id="runDlg">
@@ -905,6 +967,7 @@ const VIEWS = {
   contracts: { label: '簽約個案', shell: contractsHTML },
   roster: { label: '排班表', shell: rosterHTML },
   monthly: { label: '每月工作', shell: monthlyHTML },
+  notes: { label: '個人筆記', shell: notesHTML },
   events: {
     label: '事件總資料庫',
     shell: () => `<div class="toolbar">
@@ -952,11 +1015,16 @@ const VIEWS = {
 };
 
 function render() {
+  // 正在打筆記時，不重畫內容（避免游標跳掉）
+  if (view === 'notes' && document.activeElement && document.activeElement.id === 'noteEditor') { updateBadge(); return; }
+  if ($('#noteEditor')) { if (captureNote()) saveNotes(); }
+  document.body.dataset.view = view;
   $('#tabs').innerHTML = TAB_ORDER.map(k => [k, VIEWS[k]]).map(([k, v]) => `<button data-tab="${k}" class="${view === k ? 'active' : ''}">${v.label}</button>`).join('');
   updateBadge();
   const v = view === 'search' ? { shell: searchHTML } : VIEWS[view];
   $('#main').innerHTML = v.shell();
   if (v.results) $('#results').innerHTML = v.results();
+  if (view === 'notes' && $('#noteEditor')) hydrateNoteImages($('#noteEditor'));
 }
 function refresh() {
   render();
@@ -1267,7 +1335,7 @@ function caseGroups() {
 /* ================= 簽約個案：自動排程家訪／電訪 ================= */
 const VISIT_PATTERN = ['家訪', '電訪', '電訪'];   // 簽約當月家訪 → 下月電訪 → 再下月電訪 → 下月家訪…（每 3 個月循環）
 let contracts = [];
-const TAB_ORDER = ['calendar', 'monthly', 'contracts', 'roster', 'events', 'evidence', 'assign', 'case', 'log', 'changes'];
+const TAB_ORDER = ['calendar', 'notes', 'monthly', 'contracts', 'roster', 'events', 'evidence', 'assign', 'case', 'log', 'changes'];
 const ymOf = d => d.slice(0, 7);
 const ymAdd = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad(m)}`; };
 const monthEnd = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad(new Date(y, m, 0).getDate())}`; };
@@ -2198,6 +2266,156 @@ async function shiftEditField(el) {
   render();
 }
 
+/* ================= 個人筆記：筆記 → 小分頁 → 文字＋截圖 =================
+   notesData：{notebooks:[{id,title,updatedAt,pages:[{id,title,html,updatedAt}]}]}
+   圖片存在 meta 'nimg-<id>'，內文只放 <img data-nimg="id"> */
+let notesData = { notebooks: [] };
+const noteImgURL = new Map();
+async function saveNotes() { await dbPut('meta', { key: 'notes', notebooks: notesData.notebooks }); }
+const nbById = id => notesData.notebooks.find(n => n.id === id);
+const curNb = () => nbById(filters.noteId) || notesData.notebooks[0];
+const curPage = nb => nb && (nb.pages.find(p => p.id === filters.pageId) || nb.pages[0]);
+const stripHTML = h => { const d = document.createElement('div'); d.innerHTML = h || ''; d.querySelectorAll('br,p,div,li,h3').forEach(x => { x.insertAdjacentText('beforebegin', '\n'); x.insertAdjacentText('afterend', '\n'); }); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
+function noteSerialize(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('img').forEach(img => { if (img.dataset.nimg) img.removeAttribute('src'); else img.remove(); });
+  c.querySelectorAll('script,style,iframe').forEach(x => x.remove());
+  c.querySelectorAll('*').forEach(x => [...x.attributes].forEach(at => { if (!['data-nimg', 'class'].includes(at.name)) x.removeAttribute(at.name); }));
+  return c.innerHTML;
+}
+async function hydrateNoteImages(root) {
+  for (const img of root.querySelectorAll('img[data-nimg]')) {
+    const id = img.dataset.nimg;
+    if (!noteImgURL.has(id)) { const r = await P(store('meta').get('nimg-' + id)); if (r && r.blob) noteImgURL.set(id, URL.createObjectURL(r.blob)); }
+    if (noteImgURL.has(id)) img.src = noteImgURL.get(id);
+  }
+}
+let noteSaveTimer = null, noteRange = null;
+function captureNote() {   // 把編輯器內容存回資料（同步），之後再寫入資料庫
+  const ed = $('#noteEditor'); if (!ed) return false;
+  const nb = nbById(ed.dataset.nb), pg = nb && nb.pages.find(p => p.id === ed.dataset.page); if (!pg) return false;
+  const html = noteSerialize(ed);
+  if (html === pg.html) return false;
+  pg.html = html; pg.updatedAt = nb.updatedAt = nowISO();
+  return true;
+}
+function scheduleNoteSave() {
+  clearTimeout(noteSaveTimer);
+  $('#noteStatus') && ($('#noteStatus').textContent = '儲存中…');
+  noteSaveTimer = setTimeout(async () => { if (captureNote()) await saveNotes(); $('#noteStatus') && ($('#noteStatus').textContent = `已自動儲存 ${fmtTime(nowISO()).slice(11)}`); }, 600);
+}
+async function flushNote() { clearTimeout(noteSaveTimer); if (captureNote()) await saveNotes(); }
+async function insertNoteImage(file) {
+  const ed = $('#noteEditor'); if (!ed) return;
+  const blob = await compressImage(file), id = uid();
+  await dbPut('meta', { key: 'nimg-' + id, blob });
+  const url = URL.createObjectURL(blob); noteImgURL.set(id, url);
+  ed.focus();
+  const sel = getSelection();
+  if (noteRange && ed.contains(noteRange.startContainer)) { sel.removeAllRanges(); sel.addRange(noteRange); }
+  else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+  document.execCommand('insertHTML', false, `<img data-nimg="${id}" src="${url}" alt="截圖"><br>`);
+  scheduleNoteSave();
+}
+function notesHTML() {
+  const q = lc(filters.noteSearch || '');
+  const list = notesData.notebooks.filter(n => !q || lc(n.title).includes(q) || n.pages.some(p => lc(p.title).includes(q) || lc(stripHTML(p.html)).includes(q)))
+    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  const nb = curNb(), pg = curPage(nb);
+  return `<div class="notes-layout">
+    <aside class="panel notes-side">
+      <div class="day-head"><h2>個人筆記</h2><button class="primary" id="nbNew">＋ 新筆記</button></div>
+      <input type="search" id="nbSearch" placeholder="搜尋筆記內容…" value="${esc(filters.noteSearch || '')}">
+      <div class="nb-list">${list.map(n => `<div class="nb-item ${nb && n.id === nb.id ? 'active' : ''}" data-nbsel="${n.id}">
+        <b>${esc(n.title || '未命名筆記')}</b><div class="muted small">${n.pages.length} 個分頁・${n.updatedAt ? fmtTime(n.updatedAt) : ''}</div></div>`).join('') || `<p class="muted">${q ? '找不到符合的筆記' : '還沒有筆記，按「＋ 新筆記」開始'}</p>`}</div>
+    </aside>
+    <section class="panel notes-main">
+      ${nb ? `
+      <div class="nb-head"><input id="nbTitle" class="nb-title" value="${esc(nb.title)}" placeholder="筆記名稱"><button class="small danger" id="nbDel">刪除筆記</button></div>
+      <div class="np-tabs">${nb.pages.map(p => `<button class="np-tab ${p.id === pg.id ? 'active' : ''}" data-np="${p.id}" title="點兩下可改名">${esc(p.title || '未命名')}</button>`).join('')}<button class="np-tab np-add" id="npNew" title="新增小分頁">＋</button></div>
+      <div class="note-tools">
+        <button data-cmd="bold" title="粗體"><b>B</b></button>
+        <button data-cmd="h3" title="標題">標題</button>
+        <button data-cmd="ul" title="項目清單">• 清單</button>
+        <button data-cmd="check" title="勾選項目">☐ 待辦</button>
+        <button id="npPaste">📋 貼上截圖</button>
+        <label class="note-file">🖼 插入圖片<input type="file" id="npFile" accept="image/*" multiple hidden></label>
+        <span class="note-tools-r"><button id="npRename" class="small">分頁改名</button><button id="npDel" class="small danger">刪除分頁</button></span>
+      </div>
+      <div id="noteEditor" class="note-editor" contenteditable="true" spellcheck="false" data-nb="${nb.id}" data-page="${pg.id}" data-placeholder="在這裡輸入文字，或直接貼上截圖（Ctrl+V／長按貼上）">${pg.html || ''}</div>
+      <div class="muted small" style="display:flex;justify-content:space-between;margin-top:6px"><span id="noteStatus">${pg.updatedAt ? `最後修改 ${fmtTime(pg.updatedAt)}` : ''}</span><span>圖片點兩下可放大</span></div>`
+      : '<p class="empty">選擇左側的筆記，或建立一本新筆記</p>'}
+    </section>
+  </div>`;
+}
+async function newNotebook() {
+  await flushNote();
+  const n = { id: uid(), title: '新筆記', updatedAt: nowISO(), pages: [{ id: uid(), title: '分頁 1', html: '', updatedAt: nowISO() }] };
+  notesData.notebooks.push(n); await saveNotes();
+  filters.noteId = n.id; filters.pageId = n.pages[0].id; filters.noteSearch = '';
+  render(); setTimeout(() => { $('#nbTitle')?.select(); }, 50);
+}
+async function notesClick(t) {
+  let el;
+  if (view !== 'notes') return false;
+  if (t.id === 'nbNew') { await newNotebook(); return true; }
+  if ((el = t.closest('[data-nbsel]'))) { await flushNote(); filters.noteId = el.dataset.nbsel; filters.pageId = ''; render(); return true; }
+  if ((el = t.closest('[data-np]'))) { await flushNote(); filters.pageId = el.dataset.np; render(); return true; }
+  const nb = curNb(), pg = curPage(nb);
+  if (t.id === 'npNew') { await flushNote(); const p = { id: uid(), title: `分頁 ${nb.pages.length + 1}`, html: '', updatedAt: nowISO() }; nb.pages.push(p); nb.updatedAt = nowISO(); await saveNotes(); filters.pageId = p.id; render(); return true; }
+  if (t.id === 'npRename') { const n = prompt('分頁名稱', pg.title); if (n && n.trim()) { await flushNote(); pg.title = n.trim(); await saveNotes(); render(); } return true; }
+  if (t.id === 'npDel') {
+    if (nb.pages.length === 1) { toast('至少要保留一個分頁'); return true; }
+    if (!confirm(`刪除分頁「${pg.title}」？內容會一併刪除。`)) return true;
+    nb.pages = nb.pages.filter(p => p !== pg); nb.updatedAt = nowISO(); await saveNotes(); filters.pageId = ''; render(); return true;
+  }
+  if (t.id === 'nbDel') {
+    if (!confirm(`刪除整本筆記「${nb.title}」（含 ${nb.pages.length} 個分頁）？`)) return true;
+    notesData.notebooks = notesData.notebooks.filter(n => n !== nb); await saveNotes(); filters.noteId = ''; render(); return true;
+  }
+  if ((el = t.closest('[data-cmd]'))) {
+    const ed = $('#noteEditor'); ed.focus();
+    if (noteRange && ed.contains(noteRange.startContainer)) { const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(noteRange); }
+    const c = el.dataset.cmd;
+    if (c === 'bold') document.execCommand('bold');
+    if (c === 'h3') document.execCommand('formatBlock', false, document.queryCommandValue('formatBlock') === 'h3' ? 'div' : 'h3');
+    if (c === 'ul') document.execCommand('insertUnorderedList');
+    if (c === 'check') document.execCommand('insertHTML', false, '<div>☐ </div>');
+    scheduleNoteSave(); return true;
+  }
+  if (t.id === 'npPaste') {
+    if (!navigator.clipboard || !navigator.clipboard.read) { toast('請在筆記內長按 →「貼上」或按 Ctrl+V'); return true; }
+    try {
+      let n = 0;
+      for (const item of await navigator.clipboard.read()) { const ty = item.types.find(x => x.startsWith('image/')); if (ty) { await insertNoteImage(namedPaste(new File([await item.getType(ty)], 'clip', { type: ty }))); n++; } }
+      if (!n) toast('剪貼簿裡沒有圖片');
+    } catch { toast('無法讀取剪貼簿，請在筆記內長按 →「貼上」或按 Ctrl+V'); }
+    return true;
+  }
+  return false;
+}
+// 筆記內點「☐」可切換成「☑」
+function toggleNoteCheck(ev) {
+  const ed = ev.target.closest('#noteEditor'); if (!ed) return;
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  const r = sel.getRangeAt(0), node = r.startContainer;
+  if (node.nodeType !== 3) return;
+  const i = r.startOffset, txt = node.textContent;
+  const at = txt[i] === '☐' || txt[i] === '☑' ? i : (txt[i - 1] === '☐' || txt[i - 1] === '☑' ? i - 1 : -1);
+  if (at < 0) return;
+  node.textContent = txt.slice(0, at) + (txt[at] === '☐' ? '☑' : '☐') + txt.slice(at + 1);
+  scheduleNoteSave();
+}
+function notesSearch(q) {
+  const t = lc(q); if (!t) return [];
+  const out = [];
+  notesData.notebooks.forEach(n => n.pages.forEach(p => {
+    const text = stripHTML(p.html), i = lc(text).indexOf(t);
+    if (i >= 0 || lc(p.title).includes(t) || lc(n.title).includes(t)) out.push({ n, p, snip: i >= 0 ? text.slice(Math.max(0, i - 20), i + t.length + 30).replace(/\n+/g, '／') : text.slice(0, 50) });
+  }));
+  return out.slice(0, 30);
+}
+
 /* ================= 每日工作日誌 ================= */
 /* 當日彙整：簽約個案的建立／結案／重新開啟各合併成一行，訪視完成依類型合併，已作廢不列出 */
 function dayActivity(d) {
@@ -2351,7 +2569,8 @@ function searchHTML() {
       <span class="muted">${list.length} 筆事件${recurSearch(q, dq).length ? `、${recurSearch(q, dq).length} 筆固定排程` : ''}${logHits.length ? `、${logHits.length} 篇日誌` : ''}${dq ? (dq.md ? '（比對所有年份的這個月日）' : '') : ''}</span>
       <button id="clearSearch">清除搜尋</button>
     </div>
-    ${list.length ? `<div class="traces">${list.map(e => traceCard(e, hits.get(e.id))).join('')}</div>` : (recurSearch(q, dq).length ? '' : '<p class="empty">找不到符合的紀錄</p>')}
+    ${list.length ? `<div class="traces">${list.map(e => traceCard(e, hits.get(e.id))).join('')}</div>` : (recurSearch(q, dq).length || notesSearch(q).length ? '' : '<p class="empty">找不到符合的紀錄</p>')}
+    ${(ns => ns.length ? `<h3>📒 個人筆記</h3><div class="panel">${ns.map(h => `<div class="mo-item" data-note-go="${h.n.id}|${h.p.id}"><span class="mo-date">📒</span><span class="mo-title"><b>${esc(h.n.title)}</b> › ${esc(h.p.title)}<div class="muted small">${esc(h.snip)}</div></span><span></span></div>`).join('')}</div>` : '')(notesSearch(q))}
     ${(rs => rs.length ? `<h3>📌 每月固定排程與勾選清單</h3><div class="panel">${rs.map(h => `<div class="mo-item ${h.done ? 'done' : ''}" data-recur="${h.r.id}"><span class="mo-date">${md(h.date)}</span><span class="mo-title">${esc(h.title)}<div class="muted small">符合：${esc(h.why)}</div></span><span>${h.status}</span></div>`).join('')}</div>` : '')(recurSearch(q, dq))}
     ${logHits.length ? `<h3>📝 工作日誌</h3><div class="panel">${logHits.map(l => `<div style="padding:6px 0;border-bottom:1px dashed var(--line)"><a href="#" data-log-date="${l.date}">${md(l.date)}（${weekday(l.date)}）</a><div class="note">${esc(l.content)}</div></div>`).join('')}</div>` : ''}`;
 }
@@ -2726,6 +2945,7 @@ async function loadKeywords() {
   const rc = await P(store('meta').get('recur')); if (rc) recur = { templates: rc.templates || [] };
   const rr = await P(store('meta').get('recurRuns')); if (rr) runs = rr.list || [];
   const sf = await P(store('meta').get('staff')); if (sf) staff = sf.list || [];
+  const nt = await P(store('meta').get('notes')); if (nt) notesData = { notebooks: nt.notebooks || [] };
 }
 async function saveKeywords() { await dbPut('meta', { key: 'keywords', list: keywords }); boxCache.clear(); softRefresh(); renderKwDlg(); }
 
@@ -3064,7 +3284,8 @@ function softRefresh() {
 /* ================= 匯出／匯入 ================= */
 async function exportData() {
   const out = {
-    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts, roster, recur, runs, staff,
+    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts, roster, recur, runs, staff, notes: notesData,
+    noteImages: await (async () => { await flushNote(); const ids = new Set(); notesData.notebooks.forEach(n => n.pages.forEach(p => (p.html.match(/data-nimg="([^"]+)"/g) || []).forEach(m => ids.add(m.slice(11, -1))))); const out = []; for (const id of ids) { const r = await P(store('meta').get('nimg-' + id)); if (r && r.blob) out.push({ id, data: await blobToDataURL(r.blob) }); } return out; })(),
     evidence: await Promise.all(evidence.map(async x => { const { blob, ...rest } = x; return { ...rest, data: blob ? await blobToDataURL(blob) : null }; }))
   };
   const a = document.createElement('a');
@@ -3092,6 +3313,11 @@ async function importData(file) {
     if (Array.isArray(data.keywords)) { data.keywords.forEach(k => { if (!keywords.some(x => normKw(x.text) === normKw(k.text))) keywords.push(k); }); await dbPut('meta', { key: 'keywords', list: keywords }); }
     if (Array.isArray(data.rules) && data.rules.length) { rules = data.rules; await dbPut('meta', { key: 'rules', list: rules }); }
     if (Array.isArray(data.contracts)) { data.contracts.forEach(c => { const i = contracts.findIndex(x => x.id === c.id); if (i >= 0) contracts[i] = c; else contracts.push(c); }); await saveContracts(); }
+    if (data.notes && data.notes.notebooks) {
+      for (const im of data.noteImages || []) await dbPut('meta', { key: 'nimg-' + im.id, blob: await dataURLToBlob(im.data) });
+      data.notes.notebooks.forEach(n => { const i = notesData.notebooks.findIndex(x => x.id === n.id); if (i >= 0) notesData.notebooks[i] = n; else notesData.notebooks.push(n); });
+      await saveNotes();
+    }
     if (data.recur && data.recur.templates) { data.recur.templates.forEach(t => { const i = recur.templates.findIndex(x => x.id === t.id); if (i >= 0) recur.templates[i] = t; else recur.templates.push(t); }); await saveRecur(); }
     if (Array.isArray(data.runs)) { data.runs.forEach(r => { const i = runs.findIndex(x => x.id === r.id); if (i >= 0) runs[i] = r; else runs.push(r); }); await saveRuns(); }
     if (Array.isArray(data.staff)) { data.staff.forEach(s => { if (!staff.some(x => x.id === s.id)) staff.push(s); }); await saveStaff(); }
@@ -3117,6 +3343,8 @@ document.addEventListener('click', async ev => {
   if ($('#leaveDlg').open && t.closest('#leaveBody')) { if (t.closest('[data-lv-toggle]')) ev.preventDefault(); if (await leaveClick(t)) { ev.preventDefault(); return; } }
   if (await rosterClick(t)) { ev.preventDefault(); return; }
   { const m = await monthlyClick(t); if (m) { if (m !== 'keep') ev.preventDefault(); return; } }
+  if (await notesClick(t)) { ev.preventDefault(); return; }
+  if ((el = t.closest('[data-note-go]'))) { const [n, pg] = el.dataset.noteGo.split('|'); filters.noteId = n; filters.pageId = pg; $('#q').value = ''; searchQ = ''; view = 'notes'; lastView = 'notes'; render(); return; }
   if ((el = t.closest('[data-sh]')) && el.tagName === 'INPUT') return shiftToggle(el.dataset.sh, el.checked);
   if ((el = t.closest('[data-new-shift]'))) return openShiftNew(selected);
   if ((el = t.closest('[data-tab]'))) return setView(el.dataset.tab);
@@ -3275,7 +3503,7 @@ $('#editor').addEventListener('drop', ev => {
 });
 // 在主畫面直接 Ctrl+V：自動開新事件並帶入圖片
 document.addEventListener('paste', ev => {
-  if (document.querySelector('dialog[open]') || (ev.target.closest && ev.target.closest('input,textarea'))) return;
+  if (document.querySelector('dialog[open]') || (ev.target.closest && ev.target.closest('input,textarea,[contenteditable="true"]'))) return;
   const imgs = imagesFrom(ev.clipboardData);
   if (!imgs.length) return;
   ev.preventDefault();
@@ -3380,6 +3608,35 @@ $('#shiftBody').addEventListener('click', async ev => {
   const d = ev.target.closest('[data-sh-del]');
   if (d) { const i = e.shiftItems.find(x => x.id === d.dataset.shDel); if (confirm(`刪除「${i.name}」？`)) { e.shiftItems = e.shiftItems.filter(x => x !== i); await shiftChange(e, [{ field: '人員', from: i.name, to: '已刪除' }]); refresh(); } }
 });
+// 個人筆記：輸入自動儲存、貼上截圖、記住游標位置
+$('#main').addEventListener('input', ev => {
+  if (ev.target.id === 'noteEditor') scheduleNoteSave();
+  if (ev.target.id === 'nbTitle') { const nb = curNb(); if (nb) { nb.title = ev.target.value.trim() || '未命名筆記'; nb.updatedAt = nowISO(); clearTimeout(window._nbT); window._nbT = setTimeout(async () => { await saveNotes(); const it = $(`.nb-item[data-nbsel="${nb.id}"] b`); if (it) it.textContent = nb.title; }, 400); } }
+  if (ev.target.id === 'nbSearch') { filters.noteSearch = ev.target.value; clearTimeout(window._nbS); window._nbS = setTimeout(() => { render(); const i = $('#nbSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); }
+});
+$('#main').addEventListener('paste', async ev => {
+  if (!ev.target.closest || !ev.target.closest('#noteEditor')) return;
+  const imgs = imagesFrom(ev.clipboardData);
+  ev.preventDefault();
+  if (imgs.length) { for (const f of imgs) await insertNoteImage(f); toast(`已貼上 ${imgs.length} 張截圖`); return; }
+  const text = ev.clipboardData.getData('text/plain');   // 只貼純文字，避免帶入網頁格式
+  if (text) document.execCommand('insertText', false, text);
+});
+$('#main').addEventListener('change', async ev => {
+  if (ev.target.id === 'npFile') { for (const f of ev.target.files) await insertNoteImage(f); ev.target.value = ''; }
+});
+$('#main').addEventListener('dblclick', ev => {
+  if (ev.target.closest('#noteEditor img')) { $('#lightBody').innerHTML = `<img src="${ev.target.src}" alt="">`; $('#lightbox').showModal(); return; }
+  const tab = ev.target.closest('[data-np]');
+  if (tab) { $('#npRename')?.click(); }
+});
+$('#main').addEventListener('click', ev => { if (ev.target.closest('#noteEditor')) setTimeout(() => toggleNoteCheck(ev), 0); });
+$('#main').addEventListener('focusout', ev => { if (ev.target.id === 'noteEditor') flushNote(); });
+document.addEventListener('selectionchange', () => {
+  const ed = $('#noteEditor'), sel = getSelection();
+  if (ed && sel.rangeCount && ed.contains(sel.anchorNode)) noteRange = sel.getRangeAt(0).cloneRange();
+});
+window.addEventListener('beforeunload', () => { if ($('#noteEditor') && captureNote()) saveNotes(); });
 $('#gClose').onclick = () => { $('#groupDlg').close(); currentGroup = null; };
 $('#gDoneSel').onclick = doneSelected;
 $('#groupBody').addEventListener('change', ev => {
@@ -3427,9 +3684,61 @@ $('#main').addEventListener('touchend', ev => {
   render();
 });
 
+/* ================= 開啟密碼 =================
+   程式裡只存放密碼經 PBKDF2（150,000 次）雜湊後的結果，不存明文 */
+const DEFAULT_LOCK = { salt: 'pc-lock-v1', iter: 150000, hash: '65926f3b8880d88afdcac11dbf3f36c5dcded307266004bb427047353a6eb940' };
+async function pwHash(pw, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: iter, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function lockConf() { return (await P(store('meta').get('lock'))) || DEFAULT_LOCK; }
+function unlockGate() {
+  return new Promise(async resolve => {
+    const done = () => { document.body.classList.remove('locked'); $('#lockPw').value = ''; resolve(); };
+    try { if (sessionStorage.getItem('pc-unlocked') === '1') return done(); } catch {}
+    if (!window.crypto || !crypto.subtle) { $('#lockErr').textContent = '此瀏覽器無法驗證密碼，請改用 https 網址開啟'; return; }
+    const conf = await lockConf();
+    let fails = 0, waitUntil = 0;
+    try { waitUntil = +localStorage.getItem('pc-lockwait') || 0; } catch {}   // 重新整理也不能跳過等待
+    setTimeout(() => $('#lockPw').focus(), 50);
+    $('#lockForm').onsubmit = async ev => {
+      ev.preventDefault();
+      if (Date.now() < waitUntil) { $('#lockErr').textContent = `嘗試太多次，請 ${Math.ceil((waitUntil - Date.now()) / 1000)} 秒後再試`; return; }
+      const pw = $('#lockPw').value;
+      if (!pw) return;
+      $('#lockBtn').disabled = true; $('#lockBtn').textContent = '驗證中…';
+      const ok = (await pwHash(pw, conf.salt, conf.iter)) === conf.hash;
+      $('#lockBtn').disabled = false; $('#lockBtn').textContent = '解鎖';
+      if (ok) { try { sessionStorage.setItem('pc-unlocked', '1'); } catch {} return done(); }
+      fails++;
+      $('#lockPw').value = ''; $('#lockPw').focus();
+      $('#lockForm').classList.remove('shake'); void $('#lockForm').offsetWidth; $('#lockForm').classList.add('shake');
+      if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; try { localStorage.setItem('pc-lockwait', String(waitUntil)); } catch {} $('#lockErr').textContent = '錯誤次數太多，請 30 秒後再試'; }
+      else $('#lockErr').textContent = `密碼錯誤（還可再試 ${5 - fails} 次）`;
+    };
+  });
+}
+function lockNow() { try { sessionStorage.removeItem('pc-unlocked'); } catch {} location.reload(); }
+async function changePassword(ev) {
+  ev.preventDefault();
+  const conf = await lockConf();
+  if ((await pwHash($('#pwOld').value, conf.salt, conf.iter)) !== conf.hash) return toast('目前密碼不正確');
+  if ($('#pwNew').value !== $('#pwNew2').value) return toast('兩次輸入的新密碼不一樣');
+  if ($('#pwNew').value.length < 4) return toast('新密碼至少 4 碼');
+  const salt = 'pc-' + uid();
+  await dbPut('meta', { key: 'lock', salt, iter: 150000, hash: await pwHash($('#pwNew').value, salt, 150000) });
+  $('#pwDlg').close(); toast('密碼已變更，下次開啟時請使用新密碼');
+}
+$('#btnLockNow').onclick = lockNow;
+$('#btnPwChange').onclick = () => { $('.more').open = false; $('#pwForm').reset(); $('#pwDlg').showModal(); };
+$('#pwForm').addEventListener('submit', changePassword);
+$('#pwCancel').onclick = () => $('#pwDlg').close();
+
 /* ================= 啟動 ================= */
 (async () => {
   db = await openDB();
+  await unlockGate();   // 先輸入密碼，才載入與顯示資料
   await loadAll();
   await loadKeywords();
   await migrateV1();
