@@ -2456,7 +2456,8 @@ function logHTML() {
     <section class="panel">
       <div class="day-head"><h2>每日工作日誌</h2><input type="date" id="logDate" value="${d}" style="width:auto"></div>
       <div class="muted">${md(d)}（${weekday(d)}）${log ? ` · 最後更新 ${fmtTime(log.updatedAt)}${log.versions.length ? ` · 已保留 ${log.versions.length} 個舊版本` : ''}` : ' · 尚未填寫'}</div>
-      <textarea id="logText" class="log-text" placeholder="今天做了什麼…">${esc(log ? log.content : '')}</textarea>
+      <textarea id="logText" class="log-text" placeholder="今天做了什麼…">${esc(logDrafts.has(d) ? logDrafts.get(d) : (log ? log.content : ''))}</textarea>
+      ${logDrafts.has(d) && logDrafts.get(d) !== (log ? log.content : '') ? '<div class="muted small" id="logUnsaved" style="color:#b86e00">● 有尚未儲存的內容</div>' : '<div class="muted small" id="logUnsaved"></div>'}
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
         <button id="appendSummary">帶入當日事件</button>
         <button class="primary" id="saveLog">儲存日誌</button>
@@ -2474,25 +2475,38 @@ function logHTML() {
     </section>
   </div>`;
 }
+const logDrafts = new Map();   // 尚未儲存的日誌草稿：畫面重畫也不會消失
 async function saveLog() {
   const d = filters.logDate || selected;
   const content = $('#logText').value.trim();
   let log = logs.find(l => l.date === d);
-  if (log && log.content === content) return toast('內容沒有變更');
+  if (log && log.content === content) { logDrafts.delete(d); render(); return toast('內容沒有變更'); }
   if (!log && !content) return;
   if (log) { log.versions.push({ at: log.updatedAt, replacedAt: nowISO(), content: log.content }); log.content = content; log.updatedAt = nowISO(); }
   else { log = { date: d, content, createdAt: nowISO(), updatedAt: nowISO(), versions: [] }; logs.push(log); }
   await dbPut('logs', log);
+  logDrafts.delete(d);
   render(); toast('日誌已儲存');
 }
 function appendSummary() {
-  const d = filters.logDate || selected;
-  const { created, changed, onDay, summary } = dayActivity(d);
-  const all = [...new Map([...onDay, ...created, ...changed].map(e => [e.id, e])).values()];
-  const lines = [...summary.map(t => `- ${t}`), ...all.map(e => `- [${e.code}] ${e.title}${e.caseCode && !e.title.includes(e.caseCode) ? `（${e.caseCode}）` : ''}：${e.status}`)];
-  if (!lines.length) return toast('這天沒有事件可帶入');
-  const ta = $('#logText');
-  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
+  try {
+    const d = filters.logDate || selected;
+    const { created, changed, onDay, summary } = dayActivity(d);
+    const all = [...new Map([...onDay, ...created, ...changed].map(e => [e.id, e])).values()];
+    const lines = [...summary.map(t => `- ${t}`), ...all.map(e => `- [${e.code}] ${e.title}${e.caseCode && !e.title.includes(e.caseCode) ? `（${e.caseCode}）` : ''}：${e.status}`)];
+    if (!lines.length) return toast(`${md(d)} 沒有可帶入的事件或操作紀錄`);
+    const ta = $('#logText');
+    const fresh = lines.filter(l => !ta.value.includes(l));   // 已經帶入過的不重複加
+    if (!fresh.length) return toast('當日事件都已經在日誌裡了');
+    ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + fresh.join('\n');
+    logDrafts.set(d, ta.value);
+    $('#logUnsaved').textContent = '● 有尚未儲存的內容'; $('#logUnsaved').style.color = '#b86e00';
+    ta.focus(); ta.scrollTop = ta.scrollHeight;
+    toast(`已帶入 ${fresh.length} 筆，記得按「儲存日誌」`);
+  } catch (err) {
+    console.error(err);
+    toast('帶入失敗：' + (err && err.message || err));
+  }
 }
 
 /* ================= 變更紀錄 ================= */
@@ -3637,6 +3651,15 @@ document.addEventListener('selectionchange', () => {
   if (ed && sel.rangeCount && ed.contains(sel.anchorNode)) noteRange = sel.getRangeAt(0).cloneRange();
 });
 window.addEventListener('beforeunload', () => { if ($('#noteEditor') && captureNote()) saveNotes(); });
+$('#main').addEventListener('input', ev => {
+  if (ev.target.id !== 'logText') return;
+  const d = filters.logDate || selected;
+  logDrafts.set(d, ev.target.value);
+  const u = $('#logUnsaved'); if (u) { u.textContent = '● 有尚未儲存的內容'; u.style.color = '#b86e00'; }
+});
+// 發生程式錯誤時直接顯示在畫面上，方便回報問題
+window.addEventListener('error', ev => { if (ev.message) toast('⚠ 程式錯誤：' + ev.message); });
+window.addEventListener('unhandledrejection', ev => { const m = ev.reason && (ev.reason.message || String(ev.reason)); if (m) toast('⚠ 程式錯誤：' + m); });
 $('#gClose').onclick = () => { $('#groupDlg').close(); currentGroup = null; };
 $('#gDoneSel').onclick = doneSelected;
 $('#groupBody').addEventListener('change', ev => {
