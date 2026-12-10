@@ -711,7 +711,7 @@
     <div class="kw-list" id="kwList"></div>
     <div class="ocr-bar" id="kwOcrInfo"></div>
     <h3 style="margin-top:22px;color:#a00000">⚠ 高優先警示規則</h3>
-    <p class="muted" style="margin-top:0">「主詞」和「狀態」出現在同一句、相距不超過設定字數時觸發，會用紅框標示並列入「需要處理的事項」。多個詞用逗號分隔。</p>
+    <p class="muted" style="margin-top:0">「主詞」和「狀態」出現在同一句、相距不超過設定字數時觸發；主詞留空則只要出現狀態詞就觸發。會用紅框標示並列入「需要處理的事項」。多個詞用逗號分隔。</p>
     <div id="ruleList"></div>
     <button id="ruleAdd">＋ 新增警示規則</button>
   </div>
@@ -2954,6 +2954,18 @@ const normKw = s => String(s || '').replace(/\s+/g, '').toLowerCase();
 async function loadKeywords() {
   const m = await P(store('meta').get('keywords')); keywords = m ? m.list : [];
   const r = await P(store('meta').get('rules')); if (r) rules = r.list;
+  // 一次性更新：「喘息」改成單獨出現就提醒的獨立規則（保留使用者自己加的詞與規則）
+  if (!(await P(store('meta').get('rulesRespite2')))) {
+    const ba = rules.find(x => x.badge === '不可用BA碼' && x.subjects.length);
+    if (ba) {   // 移除上一版加進外看規則的喘息詞，避免同一句出現兩個警示
+      ba.conditions = ba.conditions.filter(w => !RESPITE_WORDS.includes(w));
+      if (ba.name === '外看休假／不在／喘息') ba.name = '外看休假／不在';
+      if (ba.message === '外看休假／不在／喘息期間，提醒：不可使用 BA 碼') ba.message = '外看休假／不在期間，提醒：不可使用 BA 碼';
+    }
+    if (!rules.some(x => !x.subjects.length && x.conditions.includes('喘息'))) rules.push(RESPITE_RULE());
+    await dbPut('meta', { key: 'rules', list: rules });
+    await dbPut('meta', { key: 'rulesRespite2', at: nowISO() });
+  }
   const c = await P(store('meta').get('contracts')); contracts = c ? c.list : [];
   const ro = await P(store('meta').get('roster')); if (ro) roster = { caregivers: ro.caregivers || [], entries: ro.entries || [] };
   const rc = await P(store('meta').get('recur')); if (rc) recur = { templates: rc.templates || [] };
@@ -2966,12 +2978,14 @@ async function saveKeywords() { await dbPut('meta', { key: 'keywords', list: key
 /* ===== 高優先警示規則（例：外看休假／不在 → 不可用 BA 碼）=====
    「主詞」與「狀態」出現在同一句、相距不超過 window 個字，就觸發 */
 const RULE_COLOR = '#d50000';
+const RESPITE_WORDS = ['喘息', '喘息服務', '居家喘息', '機構喘息', '社區喘息', '巷弄喘息', '小規機喘息', '日照喘息', '臨托', '臨時托顧', '短照', '短期照顧'];
+const RESPITE_RULE = () => ({ name: '喘息（單獨出現即提醒）', badge: '不可用BA碼', subjects: [], conditions: [...RESPITE_WORDS], window: 0, message: '提到「喘息」，提醒：不可使用 BA 碼' });
 const DEFAULT_RULES = [{
   name: '外看休假／不在', badge: '不可用BA碼',
   subjects: ['外看', '外勞', '外籍看護', '看護', '移工', '外傭', '印傭', '菲傭', '越傭'],
   conditions: ['休假', '請假', '放假', '不在', '返國', '回國', '離開', '沒來', '不來', '休息', '外出'],
   window: 5, message: '外看休假／不在期間，提醒：不可使用 BA 碼'
-}];
+}, RESPITE_RULE()];
 let rules = DEFAULT_RULES.map(r => ({ ...r }));
 async function saveRules() { await dbPut('meta', { key: 'rules', list: rules }); boxCache.clear(); softRefresh(); }
 function lineStr(ln) {
@@ -2982,6 +2996,8 @@ function lineStr(ln) {
 const findAll = (str, w) => { const r = []; let i = str.indexOf(w); while (i >= 0) { r.push(i); i = str.indexOf(w, i + 1); } return r; };
 function rulePairs(str, rule) {
   const spans = [];
+  if (!rule.subjects.filter(Boolean).length)   // 沒有主詞：只要出現狀態詞就觸發
+    for (const cw of rule.conditions.map(normKw).filter(Boolean)) for (const ci of findAll(str, cw)) spans.push([ci, ci + cw.length - 1]);
   for (const sw of rule.subjects.map(normKw).filter(Boolean)) for (const si of findAll(str, sw))
     for (const cw of rule.conditions.map(normKw).filter(Boolean)) for (const ci of findAll(str, cw)) {
       const sEnd = si + sw.length, cEnd = ci + cw.length;
@@ -3254,7 +3270,7 @@ function renderKwDlg() {
   $('#ruleList').innerHTML = rules.map((r, i) => `<div class="rule-box" data-rule="${i}">
     <div class="grid2"><div class="field"><label>規則名稱</label><input class="rName" value="${esc(r.name)}"></div>
       <div class="field"><label>標籤文字</label><input class="rBadge" value="${esc(r.badge)}"></div></div>
-    <div class="field"><label>主詞（任一）</label><input class="rSub" value="${esc(r.subjects.join('，'))}"></div>
+    <div class="field"><label>主詞（任一；留空＝只要出現狀態詞就提醒）</label><input class="rSub" value="${esc(r.subjects.join('，'))}"></div>
     <div class="field"><label>狀態（任一）</label><input class="rCond" value="${esc(r.conditions.join('，'))}"></div>
     <div class="grid2"><div class="field"><label>最多相距幾個字</label><input class="rWin" type="number" min="0" max="30" value="${r.window ?? 10}"></div>
       <div class="field"><label>觸發的圖片數</label><div style="padding:8px 0">${evidence.filter(x => ruleHits(x).some(h => h.rule === r)).length} 張</div></div></div>
