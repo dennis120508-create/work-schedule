@@ -355,6 +355,10 @@
   .note-editor img{max-width:100%;border-radius:8px;border:1px solid var(--line);margin:6px 0;display:block;cursor:zoom-in}
   .note-editor h3{font-size:18px;margin:10px 0 4px}
   @media (max-width:640px){.note-editor{min-height:300px;padding:12px}.note-tools-r{margin-left:0}}
+  .alerts.flash{animation:alertFlash 1.2s ease}
+  @keyframes alertFlash{0%,40%{box-shadow:0 0 0 4px rgba(192,57,43,.35)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+  header{scroll-margin-top:0}
+  #alertsBlock{scroll-margin-top:12px}
   .rule-alert{background:#fdecea;border:2px solid #d50000;color:#a00000;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.5}
   .rule-alert .small{color:#7a2a2a;margin-top:2px}
   .b-rule{background:#d50000;color:#fff;font-weight:700}
@@ -1095,13 +1099,14 @@ function groupCard(d, type, items) {
   </article>`;
 }
 
+let alertsAll = false;   // 需要處理的事項：是否展開全部
 function calendarHTML() {
   const lines = alertLines();
   const alerts = lines.length
-    ? `<div class="alerts panel"><div class="alerts-head">⚠ 需要處理的事項（${lines.length}）</div>
-        ${lines.slice(0, 8).map(alertLineHTML).join('')}
-        ${lines.length > 8 ? `<div style="margin-top:8px"><a href="#" data-goto-needs>查看全部 →</a></div>` : ''}</div>`
-    : `<div class="alerts ok panel">✓ 目前沒有逾期、即將到期或未確認的事項</div>`;
+    ? `<div class="alerts panel" id="alertsBlock"><div class="alerts-head">⚠ 需要處理的事項（${lines.length}）</div>
+        ${(alertsAll ? lines : lines.slice(0, 8)).map(alertLineHTML).join('')}
+        ${lines.length > 8 ? `<div style="margin-top:8px"><a href="#" data-alerts-toggle>${alertsAll ? '收合 ▲' : `顯示全部 ${lines.length} 項 ▼`}</a></div>` : ''}</div>`
+    : `<div class="alerts ok panel" id="alertsBlock">✓ 目前沒有需要處理的事項</div>`;
 
   const first = new Date(viewY, viewM, 1);
   const dues = {};
@@ -3409,6 +3414,7 @@ document.addEventListener('click', async ev => {
   if ((el = t.closest('[data-goto-log]'))) { ev.preventDefault(); filters.logDate = el.dataset.gotoLog; return setView('log'); }
   if ((el = t.closest('[data-log-date]'))) { ev.preventDefault(); filters.logDate = el.dataset.logDate; return setView('log'); }
   if ((el = t.closest('[data-goto-needs]'))) { ev.preventDefault(); filters.events.needs = true; return setView('events'); }
+  if ((el = t.closest('[data-alerts-toggle]'))) { ev.preventDefault(); alertsAll = !alertsAll; return render(); }
   if ((el = t.closest('[data-confirm]'))) return confirmAssign(el.dataset.confirm);
   if ((el = t.closest('[data-done]'))) return markDone(el.dataset.done);
   if ((el = t.closest('[data-kind]'))) { filters.evidence.kind = el.dataset.kind; return render(); }
@@ -3495,7 +3501,13 @@ function runSearch() {
 $('#q').addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(runSearch, 250); });
 $('#q').addEventListener('keydown', ev => { if (ev.key === 'Enter') { clearTimeout(sTimer); runSearch(); } });
 
-$('#alertBtn').onclick = () => { filters.events.needs = true; filters.events.status = ''; filters.events.type = ''; setView('events'); };
+$('#alertBtn').onclick = () => {   // 跳到月曆頁的「需要處理的事項」
+  if (searchQ) { searchQ = ''; $('#q').value = ''; }
+  view = 'calendar'; lastView = 'calendar'; render();
+  const box = $('#alertsBlock'); if (!box) return;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+};
 $('#notifyBtn').onclick = async () => {
   if (!('Notification' in window)) return alert('這個瀏覽器不支援桌面通知，請看頁面上的 ⚠ 提醒。');
   const p = await Notification.requestPermission();
