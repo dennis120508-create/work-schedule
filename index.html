@@ -3,16 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#F2F7F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="行事曆">
-<title>行事曆與事件追蹤</title>
+<meta name="apple-mobile-web-app-title" content="健宜居">
+<title>健宜居</title>
 <style>
   :root{
-    --bg:#f5f3ee; --panel:#fff; --ink:#22252a; --muted:#7a7f87; --line:#e4e0d6;
-    --accent:#2f6f5e; --accent-soft:#e3efe9; --red:#c0392b; --red-soft:#fbe7e4;
-    --orange:#b86e00; --orange-soft:#fdf0d9; --purple:#6b4fa0; --purple-soft:#eee8f8; --radius:12px;
+    /* 健宜居：青瓷底、玉綠主色、天藍與向日葵黃點綴 */
+    --bg:#F2F7F6; --panel:#fff; --ink:#1E2B37; --muted:#6B7A88; --line:#DFE8E6;
+    --accent:#27917A; --accent-dark:#1F7A66; --accent-soft:#E3F3EE;
+    --sky:#3F86C6; --sky-soft:#E7F1FA; --sun:#F4B740; --sun-soft:#FFF6DF; --coral:#E0675A;
+    --red:#D64545; --red-soft:#FDECEC;
+    --orange:#B5730A; --orange-soft:#FFF3DA; --purple:#6D5BD0; --purple-soft:#EFECFB; --radius:14px;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -280,8 +283,14 @@
   .wdchip{font-size:11px;width:20px;text-align:center;border-radius:4px;background:#f0eee8;color:#bbb}
   .wdchip.on{background:var(--accent);color:#fff}
   .ro-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
-  .ro-add input{flex:1;min-width:110px;width:auto}
-  .ro-days.pick label{font-size:12.5px;display:flex;align-items:center;gap:1px;margin-right:4px}
+  .ro-add input:not([type=checkbox]){flex:1;min-width:110px;width:auto}
+  .ro-days.pick{gap:5px;flex-basis:100%;margin-bottom:2px}
+  .wd-pick{display:flex;flex-direction:column;align-items:center;gap:3px;width:38px;padding:5px 0 6px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);user-select:none}
+  .wd-pick input{width:17px;height:17px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .wd-pick.sat span{color:var(--sky)} .wd-pick.sun span{color:var(--coral)}
+  .wd-pick:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+  .wd-pick:has(input:checked) span{color:var(--accent)}
+  .wd-pick:focus-within{outline:2px solid var(--accent);outline-offset:1px}
   @media (max-width:640px){.lv-row{grid-template-columns:auto 1fr auto}.lv-result{grid-column:2/-1;white-space:normal}.lv-del{grid-row:1;grid-column:3}}
   .b-recur{background:#2563eb;color:#fff;font-weight:600}
   .rcmark{font-style:normal;font-size:10px;line-height:15px}
@@ -447,14 +456,105 @@
     #lightbox .annot img{max-width:100vw;max-height:100dvh}
     .log-text{min-height:200px}
   }
+
+  /* ===== 健宜居 版面主題（清新簡約） ===== */
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+  button{border-radius:10px;border-color:var(--line);transition:background .15s,border-color .15s}
+  button:hover{border-color:#c6d6d2;background:#f8fbfa}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);filter:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  input[type=text],input[type=search],input[type=date],input[type=time],input[type=month],input[type=number],input[type=password],input:not([type]),textarea,select{border:1px solid var(--line);border-radius:10px;background:#fff}
+  input[type=password]{padding:8px 10px;width:100%}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  /* 頂部 */
+  header{background:#fff;border-bottom:1px solid var(--line);gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;margin:0 14px 0 0!important}
+  .brand-mark{width:36px;height:36px;flex:none;display:block}
+  .brand-name{font-size:21px;font-weight:800;letter-spacing:.12em;color:var(--ink)}
+  .brand-sub{font-size:12.5px;font-weight:500;color:var(--muted);padding-left:10px;border-left:1px solid var(--line);white-space:nowrap}
+  #q{background:var(--bg);border-color:transparent;border-radius:999px;padding-left:16px}
+  #q:focus{background:#fff;border-color:var(--accent)}
+  .alert-btn{background:var(--bg);border-color:transparent;border-radius:999px;font-weight:700;color:var(--muted)}
+  .alert-btn.has{background:var(--coral);border-color:var(--coral);color:#fff}
+  #notifyBtn,.more summary{border-radius:999px}
+  #newBtn{border-radius:999px;padding:7px 16px}
+
+  /* 分頁列：膠囊樣式 */
+  nav#tabs{background:#fff;padding:8px 20px 10px;gap:4px;border-bottom:1px solid var(--line)}
+  nav#tabs button{border:none!important;border-radius:999px;padding:7px 15px;color:var(--muted);font-weight:500}
+  nav#tabs button:hover{background:var(--bg);color:var(--ink)}
+  nav#tabs button.active{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}
+
+  /* 卡片與區塊 */
+  .panel{border-color:var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,43,55,.04)}
+  h2{font-weight:700;letter-spacing:.02em}
+  .card{border-color:var(--line);border-radius:12px}
+  .card:hover{border-color:#b9d9cf}
+  .time{background:var(--sky-soft);color:var(--sky);border-radius:999px}
+  .chip{border-radius:999px}
+  .badge{border-radius:999px}
+  .st-todo{background:#EEF2F1;color:#56646f}
+  .dot{background:var(--accent-soft);color:var(--accent-dark);font-weight:700}
+  .day.sel .dot,.day.today .dot{background:var(--accent);color:#fff}
+  .due{background:var(--coral)}
+
+  /* 月曆 */
+  .cal-nav h2{font-size:18px}
+  .cal-nav button{border-radius:999px;min-width:36px}
+  .wk:nth-child(1){color:var(--coral)} .wk:nth-child(7){color:var(--sky)}
+  .day{border-radius:12px}
+  .day:hover{background:var(--bg)}
+  .day.sel{background:var(--accent-soft);border-color:var(--accent)}
+  .day.today .num{background:var(--accent)!important}
+
+  /* 需要處理的事項 */
+  .alerts{border-left:none;position:relative;overflow:hidden}
+  .alerts::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--coral)}
+  .alerts.ok{color:var(--accent-dark)}
+  .alerts.ok::before{background:var(--accent)}
+  .alerts-head{color:var(--ink)}
+
+  /* 表格 */
+  .table-wrap{border-color:var(--line);border-radius:16px}
+  th{background:#F6FAF9;color:var(--muted)}
+  tbody tr:hover{background:#F6FAF9}
+
+  /* 對話框與浮動按鈕 */
+  dialog{border-radius:20px}
+  .dlg-foot{background:#F8FBFA;border-top-color:var(--line)}
+  .fab{background:var(--accent);box-shadow:0 8px 20px rgba(39,145,122,.35)}
+  #toast{background:var(--ink)!important;border-radius:999px!important}
+
+  /* 鎖定畫面 */
+  .lock{background:linear-gradient(160deg,#E7F4F0 0%,#F2F7F6 55%,#EAF2FA 100%)}
+  .lock-box{border-radius:24px;border-color:var(--line);box-shadow:0 18px 50px rgba(30,43,55,.08)}
+  .lock-brand .brand-mark{width:64px;height:64px;margin:0 auto 6px}
+  .lock-box h2{font-size:24px;letter-spacing:.18em;margin:4px 0 0}
+
+  .grid7{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .day .marks{flex-wrap:wrap;justify-content:center;max-width:100%}
+  @media (max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:760px){
+    .day{padding:3px 1px}
+    .day .marks i{font-size:10px;padding:0 4px;line-height:14px}
+    .brand-sub{display:none}
+    .brand-name{font-size:19px}
+    .brand-mark{width:32px;height:32px}
+    nav#tabs{padding:6px 8px 8px}
+    nav#tabs button{padding:7px 12px}
+  }
 </style>
 </head>
 <body class="locked">
 <!-- 開啟密碼 -->
 <div id="lock" class="lock">
   <form id="lockForm" class="lock-box" autocomplete="off">
-    <div class="lock-icon">🔒</div>
-    <h2>行事曆與事件追蹤</h2>
+    
+    <div class="lock-brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#27917A"/><path d="M9 20.5 20 11l11 9.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 19v10.5h14V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 28.5c0-4.6 2.4-7.4 6.4-7.9-.2 4.4-2.6 7.2-6.4 7.9Z" fill="#F4B740"/><path d="M20 28.5c0-3.4-1.7-5.6-4.6-6 .1 3.3 1.8 5.4 4.6 6Z" fill="#BFE6DA"/></svg></div>
+    <h2>健宜居</h2>
     <p class="muted" style="margin:6px 0 16px">請輸入密碼</p>
     <input type="password" id="lockPw" inputmode="numeric" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
     <div id="lockErr" class="lock-err"></div>
@@ -463,7 +563,7 @@
 </div>
 
 <header>
-  <h1>📅 行事曆與事件追蹤</h1>
+  <h1 class="brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#27917A"/><path d="M9 20.5 20 11l11 9.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 19v10.5h14V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 28.5c0-4.6 2.4-7.4 6.4-7.9-.2 4.4-2.6 7.2-6.4 7.9Z" fill="#F4B740"/><path d="M20 28.5c0-3.4-1.7-5.6-4.6-6 .1 3.3 1.8 5.4 4.6 6Z" fill="#BFE6DA"/></svg><span class="brand-name">健宜居</span><span class="brand-sub">居家服務管理</span></h1>
   <input type="search" id="q" placeholder="🔍 搜尋個案、編號、日期（如 1/20）">
   <button id="alertBtn" class="alert-btn" title="需要處理的事項">⚠ <span id="alertCount">0</span></button>
   <button id="notifyBtn" title="開啟到期提醒的桌面通知">🔔</button>
@@ -1798,7 +1898,7 @@ function rosterHTML() {
             <button data-new-leave="${esc(cg.name)}" class="small">登記休假</button><button class="small danger" data-r-del-cg="${cg.id}">移除</button></div>
           ${ens.map(en => `<div class="ro-entry"><div class="ro-days">${dayChips(en)}</div><span class="muted">${esc(en.time || '')}</span> <b>${esc(en.client)}</b>${en.caseCode ? ` <span class="chip case">${esc(en.caseCode)}</span>` : ''}<button class="lv-del" data-r-del-entry="${en.id}" title="刪除">×</button></div>`).join('')}
           <div class="ro-add">
-            <div class="ro-days pick">${WD_ORDER.map(w => `<label><input type="checkbox" class="reDay" value="${w}">${WEEK[w]}</label>`).join('')}</div>
+            <div class="ro-days pick">${WD_ORDER.map(w => `<label class="wd-pick ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}"><span>${WEEK[w]}</span><input type="checkbox" class="reDay" value="${w}"></label>`).join('')}</div>
             <input class="reClient" list="clientList" placeholder="個案姓名">
             <input class="reTime" placeholder="時間，如 09:00-11:00">
             <button data-r-add-entry="${cg.id}">＋ 加入</button>
@@ -2954,7 +3054,7 @@ function notifyIfNeeded(force) {
   const c = { over: 0, soon: 0, unconf: 0, daily: 0, rule: 0 };
   al.forEach(a => a.info.forEach(i => c[i.lvl] = (c[i.lvl] || 0) + 1));
   const ca = contractAlerts(), ra = recurAlerts();
-  new Notification('行事曆提醒', { body: [c.rule && `⚠ 不可用BA碼 ${c.rule} 件`, ca.length && `簽約期到期 ${ca.length} 位`, ra.length && `每月固定事項未完成 ${ra.length} 項`, c.over && `逾期 ${c.over} 件`, c.soon && `即將到期 ${c.soon} 件`, c.leave && `居服員休假代班未處理 ${c.leave} 件`, c.daily && `本月待完成 ${c.daily} 件`, c.unconf && `交辦未確認 ${c.unconf} 件`].filter(Boolean).join('、') });
+  new Notification('健宜居提醒', { body: [c.rule && `⚠ 不可用BA碼 ${c.rule} 件`, ca.length && `簽約期到期 ${ca.length} 位`, ra.length && `每月固定事項未完成 ${ra.length} 項`, c.over && `逾期 ${c.over} 件`, c.soon && `即將到期 ${c.soon} 件`, c.leave && `居服員休假代班未處理 ${c.leave} 件`, c.daily && `本月待完成 ${c.daily} 件`, c.unconf && `交辦未確認 ${c.unconf} 件`].filter(Boolean).join('、') });
   try { localStorage.setItem('pc-notified', todayStr); } catch {}
 }
 /* 跨日自動更新：日期變了就切到新的一天／月份，並重新計算逾期 */
