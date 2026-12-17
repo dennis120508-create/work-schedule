@@ -1525,11 +1525,45 @@ const dow = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(
 const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number); return ymd(new Date(y, m - 1, dd + n)); };
 async function saveRoster() { await dbPut('meta', { key: 'roster', caregivers: roster.caregivers, entries: roster.entries }); }
 const cgById = id => roster.caregivers.find(c => c.id === id);
-const cgByName = n => roster.caregivers.find(c => lc(c.name) === lc(n.trim()));
+/* 居服員名單：排班表、居服員休假、月底繳交清單、班表辨識共用同一份
+   移除時只標記 active:false（停用），過去的休假與繳交紀錄都保留 */
+const activeCGs = () => roster.caregivers.filter(c => c.active !== false);
+const cgByName = n => activeCGs().find(c => lc(c.name) === lc(n.trim())) || roster.caregivers.find(c => lc(c.name) === lc(n.trim()));
 async function ensureCaregiver(name) {
   let cg = cgByName(name);
-  if (!cg) { cg = { id: uid(), name: name.trim() }; roster.caregivers.push(cg); await saveRoster(); }
+  if (!cg) { cg = { id: uid(), name: name.trim(), active: true }; roster.caregivers.push(cg); await saveRoster(); }
+  else if (cg.active === false) { cg.active = true; await saveRoster(); }   // 之前移除過的同名居服員，重新啟用
   return cg;
+}
+async function renameCaregiver(id, name) {
+  const cg = cgById(id); name = (name || '').trim();
+  if (!cg || !name || name === cg.name) return false;
+  if (activeCGs().some(c => c.id !== id && lc(c.name) === lc(name))) { toast('名單裡已有同名的居服員'); return false; }
+  const old = cg.name; cg.name = name;
+  // 未來或還沒處理完的休假紀錄同步新姓名（過去已完成的保留當時姓名）
+  for (const e of events.filter(e => e.type === '居服員休假' && e.caregiverId === id && (isOpen(e) || e.date >= todayStr))) { e.caregiverName = name; e.title = `居服員休假｜${name}`; await dbPut('events', e); }
+  await saveRoster(); toast(`已將「${old}」改名為「${name}」，各處同步更新`);
+  return true;
+}
+async function removeCaregiver(id) {
+  const cg = cgById(id); if (!cg) return;
+  const n = roster.entries.filter(en => en.cgId === id).length;
+  if (!confirm(`移除居服員「${cg.name}」？\n・排班表、休假、月底繳交清單都不再列出（本月起）\n・過去的休假與繳交紀錄會保留${n ? `\n・每週固定排班 ${n} 筆會一併隱藏` : ''}`)) return;
+  cg.active = false; await saveRoster(); render(); toast(`已移除 ${cg.name}`);
+}
+/* 舊版「員工名單」一次性併入居服員名單：同名合併，過去月份的勾選紀錄改指向合併後的居服員 */
+async function mergeStaffIntoCaregivers(list) {
+  let changed = false;
+  for (const st of list || []) {
+    if (!st || !st.name) continue;
+    let cg = roster.caregivers.find(c => c.id === st.id) || roster.caregivers.find(c => lc(c.name) === lc(st.name));
+    if (!cg) { cg = { id: st.id, name: st.name, active: st.active !== false }; roster.caregivers.push(cg); changed = true; }
+    else {
+      if (cg.id !== st.id) { runs.forEach(r => r.items.forEach(i => { if (i.key === st.id) { i.key = cg.id; changed = true; } })); }
+      if (st.active !== false && cg.active === false) { cg.active = true; changed = true; }
+    }
+  }
+  if (changed) { await saveRoster(); await saveRuns(); }
 }
 const rosterFor = (cgId, d) => roster.entries.filter(en => en.cgId === cgId && en.days.includes(dow(d))).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 const leaveText = i => i.result === '代班' ? `已由 ${i.sub} 代班` : i.result === '個案請假' ? '個案請假完成' : '（待處理）';
@@ -1550,7 +1584,7 @@ async function leaveChange(e, changes, note) {
   await dbPut('events', e);
 }
 function refreshDatalistsLeave() {
-  $('#cgList').innerHTML = roster.caregivers.map(c => `<option value="${esc(c.name)}">`).join('');
+  $('#cgList').innerHTML = activeCGs().map(c => `<option value="${esc(c.name)}">`).join('');
   const names = new Set([...contracts.map(c => c.name), ...roster.entries.map(e => e.client)]);
   $('#clientList').innerHTML = [...names].filter(Boolean).map(n => `<option value="${esc(n)}">`).join('');
 }
@@ -1746,7 +1780,7 @@ function rosterHTML() {
         ${subs.map(({ i, from }) => `<li class="ro-sub"><span class="muted">${esc(i.time || '')}</span> ${esc(i.client)} <span class="chip t-asg">代 ${esc(from)}</span></li>`).join('')}
       </ul></div>`;
   };
-  const dayBlocks = roster.caregivers.map(c => block(c.name, c)).join('') + extraSubs.map(n => block(n, null)).join('');
+  const dayBlocks = roster.caregivers.filter(c => c.active !== false || leaves.some(e => e.caregiverId === c.id)).map(c => block(c.name, c)).join('') + extraSubs.map(n => block(n, null)).join('');
   const dayChips = en => WD_ORDER.map(w => `<span class="wdchip ${en.days.includes(w) ? 'on' : ''}">${WEEK[w]}</span>`).join('');
   return `<div class="layout">
     <section class="panel">
@@ -1758,10 +1792,10 @@ function rosterHTML() {
     <section class="panel">
       <h2>居服員與每週排班</h2>
       <div style="display:flex;gap:8px;margin:12px 0"><input id="rCgName" placeholder="新增居服員姓名"><button class="primary" id="rAddCg">新增</button></div>
-      ${roster.caregivers.map(cg => { const ens = roster.entries.filter(en => en.cgId === cg.id).sort((a, b) => (WD_ORDER.indexOf(a.days[0]) - WD_ORDER.indexOf(b.days[0])) || (a.time || '').localeCompare(b.time || ''));
+      ${activeCGs().map(cg => { const ens = roster.entries.filter(en => en.cgId === cg.id).sort((a, b) => (WD_ORDER.indexOf(a.days[0]) - WD_ORDER.indexOf(b.days[0])) || (a.time || '').localeCompare(b.time || ''));
         return `<div class="ro-card" data-cg="${cg.id}">
           <div class="ro-head"><b>${esc(cg.name)}</b><span class="muted">${ens.length} 位固定個案</span>
-            <button data-new-leave="${esc(cg.name)}" class="small">登記休假</button>${ens.length ? '' : `<button class="small danger" data-r-del-cg="${cg.id}">刪除</button>`}</div>
+            <button data-new-leave="${esc(cg.name)}" class="small">登記休假</button><button class="small danger" data-r-del-cg="${cg.id}">移除</button></div>
           ${ens.map(en => `<div class="ro-entry"><div class="ro-days">${dayChips(en)}</div><span class="muted">${esc(en.time || '')}</span> <b>${esc(en.client)}</b>${en.caseCode ? ` <span class="chip case">${esc(en.caseCode)}</span>` : ''}<button class="lv-del" data-r-del-entry="${en.id}" title="刪除">×</button></div>`).join('')}
           <div class="ro-add">
             <div class="ro-days pick">${WD_ORDER.map(w => `<label><input type="checkbox" class="reDay" value="${w}">${WEEK[w]}</label>`).join('')}</div>
@@ -1774,8 +1808,8 @@ function rosterHTML() {
 }
 async function rosterClick(t) {
   let el;
-  if (t.id === 'rAddCg') { const n = $('#rCgName').value.trim(); if (!n) return true; if (cgByName(n)) { toast('已有這位居服員'); return true; } await ensureCaregiver(n); render(); return true; }
-  if ((el = t.closest('[data-r-del-cg]'))) { roster.caregivers = roster.caregivers.filter(c => c.id !== el.dataset.rDelCg); await saveRoster(); render(); return true; }
+  if (t.id === 'rAddCg') { const n = $('#rCgName').value.trim(); if (!n) return true; if (activeCGs().some(c => lc(c.name) === lc(n))) { toast('已有這位居服員'); return true; } await ensureCaregiver(n); render(); toast(`已新增居服員 ${n}`); return true; }
+  if ((el = t.closest('[data-r-del-cg]'))) { await removeCaregiver(el.dataset.rDelCg); return true; }
   if ((el = t.closest('[data-r-del-entry]'))) { const en = roster.entries.find(x => x.id === el.dataset.rDelEntry); if (confirm(`刪除「${en.client}」的固定排班？`)) { roster.entries = roster.entries.filter(x => x !== en); await saveRoster(); render(); } return true; }
   if ((el = t.closest('[data-r-add-entry]'))) {
     const card = el.closest('.ro-card'), days = [...card.querySelectorAll('.reDay:checked')].map(c => +c.value);
@@ -1820,10 +1854,11 @@ function ensureRun(t, ym) {
 function syncItems(r) {
   const cur = ymOf(todayStr);
   if (r.ym < cur && !r.virtual && r.items.length) return;
-  const act = staff.filter(s => s.active !== false);
+  const act = activeCGs();
   act.forEach(s => { const it = r.items.find(i => i.key === s.id); if (!it) r.items.push({ key: s.id, name: s.name, done: false, doneDate: '', note: '' }); else if (!it.done) it.name = s.name; });
   r.items = r.items.filter(i => i.done || act.some(s => s.id === i.key));
-  r.items.sort((a, b) => act.findIndex(s => s.id === a.key) - act.findIndex(s => s.id === b.key));
+  const pos = k => { const i = act.findIndex(s => s.id === k); return i < 0 ? 9999 : i; };   // 已移除的人排最後
+  r.items.sort((a, b) => pos(a.key) - pos(b.key));
 }
 const runDate = (t, r) => r.date || defaultDate(t, r.ym);
 const runTitle = (t, r) => r.title || t.title;
@@ -2053,11 +2088,10 @@ function monthlyHTML() {
         ${past.length ? `<details style="margin-top:8px"><summary class="muted small">已停止的排程（${past.length}）</summary>${past.map(t => `<div class="muted small">${esc(t.title)}（${ymLabel(t.startYM)}～${ymLabel(t.endYM)}）</div>`).join('')}</details>` : ''}
       </div>
       <div class="panel">
-        <div class="day-head"><h2>員工名單</h2><span class="muted small">用於月底繳交清單</span></div>
-        <div style="display:flex;gap:8px;margin-bottom:10px"><input id="staffName" placeholder="新增員工姓名"><button class="primary" id="staffAdd">新增</button></div>
-        ${staff.filter(s => s.active !== false).map(s => `<div class="mo-tpl"><input class="staff-edit" data-staff="${s.id}" value="${esc(s.name)}" title="修改姓名後按 Enter"><button class="small danger" data-staff-del="${s.id}">移除</button></div>`).join('') || '<p class="muted">尚未建立員工名單</p>'}
-        ${roster.caregivers.length ? `<button class="small" id="staffFromRoster" style="margin-top:8px">從排班表的居服員匯入（${roster.caregivers.length} 人）</button>` : ''}
-        <p class="muted small" style="margin-bottom:0">新增或移除員工，會更新本月起的清單；過去月份的繳交紀錄保持原樣。</p>
+        <div class="day-head"><h2>居服員名單</h2><span class="muted small">與排班表、居服員休假共用</span></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px"><input id="staffName" placeholder="新增居服員姓名"><button class="primary" id="staffAdd">新增</button></div>
+        ${activeCGs().map(c => `<div class="mo-tpl"><input class="staff-edit" data-staff="${c.id}" value="${esc(c.name)}" title="修改姓名後按 Enter"><span class="muted small" style="white-space:nowrap;margin-left:auto">${roster.entries.filter(en => en.cgId === c.id).length} 位固定個案</span><button class="small danger" data-staff-del="${c.id}">移除</button></div>`).join('') || '<p class="muted">尚未建立居服員名單</p>'}
+        <p class="muted small" style="margin-bottom:0">在這裡或「排班表」新增、改名、移除居服員，兩邊會同步；月底清單從本月起更新，過去月份的繳交紀錄保持原樣。</p>
       </div>
     </section>
   </div>`;
@@ -2079,18 +2113,10 @@ async function monthlyClick(t) {
   if ((el = t.closest('[data-mym]'))) { filters.monthlyYM = ymAdd(filters.monthlyYM || ymOf(todayStr), +el.dataset.mym); render(); return true; }
   if (t.id === 'staffAdd') {
     const n = $('#staffName').value.trim(); if (!n) return true;
-    if (staff.some(s => s.active !== false && lc(s.name) === lc(n))) { toast('名單裡已有這位員工'); return true; }
-    staff.push({ id: uid(), name: n, active: true }); await saveStaff(); render(); toast(`已新增 ${n}`); return true;
+    if (activeCGs().some(c => lc(c.name) === lc(n))) { toast('名單裡已有這位居服員'); return true; }
+    await ensureCaregiver(n); render(); toast(`已新增居服員 ${n}`); return true;
   }
-  if ((el = t.closest('[data-staff-del]'))) {
-    const s = staff.find(x => x.id === el.dataset.staffDel);
-    if (confirm(`移除「${s.name}」？本月起的清單不再列出，過去月份的紀錄會保留。`)) { s.active = false; await saveStaff(); render(); }
-    return true;
-  }
-  if (t.id === 'staffFromRoster') {
-    let n = 0; roster.caregivers.forEach(c => { if (!staff.some(s => s.active !== false && lc(s.name) === lc(c.name))) { staff.push({ id: uid(), name: c.name, active: true }); n++; } });
-    await saveStaff(); render(); toast(`已匯入 ${n} 人`); return true;
-  }
+  if ((el = t.closest('[data-staff-del]'))) { await removeCaregiver(el.dataset.staffDel); return true; }
   return false;
 }
 
@@ -2111,7 +2137,7 @@ function parseShift(ocr, fallbackDate) {
     const m = ln.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/) || ln.match(/(?:^|[^\d:：])(\d{1,2})[\/月](\d{1,2})(?![\d:：])/);
     if (m) { const [mo, dd] = m.length === 4 ? [+m[2], +m[3]] : [+m[1], +m[2]]; if (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) { date = m.length === 4 ? `${m[1]}-${pad(mo)}-${pad(dd)}` : guessYear(mo, dd); break; } }
   }
-  const known = [...new Set([...staff.filter(x => x.active !== false).map(x => x.name), ...roster.caregivers.map(c => c.name)])].filter(n => n && n.length >= 2).sort((a, b) => b.length - a.length);
+  const known = [...new Set(activeCGs().map(c => c.name))].filter(n => n && n.length >= 2).sort((a, b) => b.length - a.length);
   const rows = [], seen = new Set();
   const push = (name, time) => { const k = name + '|' + time; if (seen.has(k)) return; seen.add(k); rows.push({ id: uid(), name, time, done: false, doneDate: '', work: '', note: '' }); };
   lines.forEach((ln, idx) => {
@@ -2976,6 +3002,7 @@ async function loadKeywords() {
   const rc = await P(store('meta').get('recur')); if (rc) recur = { templates: rc.templates || [] };
   const rr = await P(store('meta').get('recurRuns')); if (rr) runs = rr.list || [];
   const sf = await P(store('meta').get('staff')); if (sf) staff = sf.list || [];
+  if (staff.length && !(await P(store('meta').get('staffMerged')))) { await mergeStaffIntoCaregivers(staff); await dbPut('meta', { key: 'staffMerged', at: nowISO() }); }
   const nt = await P(store('meta').get('notes')); if (nt) notesData = { notebooks: nt.notebooks || [] };
 }
 async function saveKeywords() { await dbPut('meta', { key: 'keywords', list: keywords }); boxCache.clear(); softRefresh(); renderKwDlg(); }
@@ -3319,7 +3346,7 @@ function softRefresh() {
 /* ================= 匯出／匯入 ================= */
 async function exportData() {
   const out = {
-    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts, roster, recur, runs, staff, notes: notesData,
+    app: 'personal-calendar', version: 2, exportedAt: nowISO(), events, logs, keywords, rules, contracts, roster, recur, runs, notes: notesData,
     noteImages: await (async () => { await flushNote(); const ids = new Set(); notesData.notebooks.forEach(n => n.pages.forEach(p => (p.html.match(/data-nimg="([^"]+)"/g) || []).forEach(m => ids.add(m.slice(11, -1))))); const out = []; for (const id of ids) { const r = await P(store('meta').get('nimg-' + id)); if (r && r.blob) out.push({ id, data: await blobToDataURL(r.blob) }); } return out; })(),
     evidence: await Promise.all(evidence.map(async x => { const { blob, ...rest } = x; return { ...rest, data: blob ? await blobToDataURL(blob) : null }; }))
   };
@@ -3355,12 +3382,16 @@ async function importData(file) {
     }
     if (data.recur && data.recur.templates) { data.recur.templates.forEach(t => { const i = recur.templates.findIndex(x => x.id === t.id); if (i >= 0) recur.templates[i] = t; else recur.templates.push(t); }); await saveRecur(); }
     if (Array.isArray(data.runs)) { data.runs.forEach(r => { const i = runs.findIndex(x => x.id === r.id); if (i >= 0) runs[i] = r; else runs.push(r); }); await saveRuns(); }
-    if (Array.isArray(data.staff)) { data.staff.forEach(s => { if (!staff.some(x => x.id === s.id)) staff.push(s); }); await saveStaff(); }
-    if (data.roster && data.roster.caregivers) {
-      data.roster.caregivers.forEach(c => { if (!roster.caregivers.some(x => x.id === c.id)) roster.caregivers.push(c); });
+    if (data.roster && data.roster.caregivers) {   // 先匯入居服員，再併入舊版員工名單，避免同名重複
+      data.roster.caregivers.forEach(c => {
+        const same = roster.caregivers.find(x => x.id === c.id) || roster.caregivers.find(x => lc(x.name) === lc(c.name));
+        if (!same) roster.caregivers.push(c);
+        else if (same.id !== c.id) data.roster.entries.forEach(en => { if (en.cgId === c.id) en.cgId = same.id; });
+      });
       data.roster.entries.forEach(en => { if (!roster.entries.some(x => x.id === en.id)) roster.entries.push(en); });
       await saveRoster();
     }
+    if (Array.isArray(data.staff)) await mergeStaffIntoCaregivers(data.staff);   // 舊版備份的員工名單併入居服員名單
     boxCache.clear();
     await loadAll();
     refresh();
@@ -3622,8 +3653,7 @@ $('#main').addEventListener('keydown', async ev => {
 $('#main').addEventListener('focusout', async ev => {
   const t = ev.target;
   if (!t.classList || !t.classList.contains('staff-edit')) return;
-  const s = staff.find(x => x.id === t.dataset.staff), n = t.value.trim();
-  if (s && n && n !== s.name) { s.name = n; await saveStaff(); toast('已更新姓名（本月起的清單同步更新）'); render(); }
+  if (await renameCaregiver(t.dataset.staff, t.value)) render(); else { const c = cgById(t.dataset.staff); if (c) t.value = c.name; }
 });
 // 班表建立視窗
 $('#snPaste').addEventListener('beforeinput', ev => ev.preventDefault());
