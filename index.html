@@ -670,6 +670,24 @@
     .hero-date{font-size:18px}
     .hero-msg{font-size:13.5px}
   }
+  input.invalid{border-color:var(--red)!important;box-shadow:0 0 0 4px var(--red-soft)!important}
+
+  /* 簽約卡片：右側 SOP */
+  .contract{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+  .ct-sop{background:var(--pink-soft);border:1.5px solid #F6CFDC;border-radius:18px;padding:10px 12px}
+  .ct-sop.done{background:#EAF7F0;border-color:#BFE3CF}
+  .sop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .sop-step{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:4px 0;font-size:14px;cursor:pointer;color:var(--ink)}
+  .sop-step input{width:18px;height:18px;accent-color:var(--pink)}
+  .sop-step.done span{color:#A3AFC0;text-decoration:line-through}
+  .sop-step em{font-style:normal;font-size:12px;color:#3E9A6A}
+  @media (max-width:760px){.contract{grid-template-columns:1fr}}
+  /* 筆記：字體顏色 */
+  .note-colors{display:inline-flex;gap:4px;align-items:center;padding:2px 6px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+  .swatch{width:20px;height:20px;padding:0!important;border-radius:50%!important;border:2px solid #fff!important;background:var(--sw)!important;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+  .swatch.custom{background:conic-gradient(#E5607A,#E79A2B,#FFD76E,#3E9A6A,#4FAEE3,#8B78D8,#E5607A)!important;position:relative;overflow:hidden}
+  .swatch.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .swatch.clear{background:#fff!important;font-size:11px;line-height:16px;color:var(--muted)}
 </style>
 </head>
 <body class="locked">
@@ -728,7 +746,7 @@
       <div class="grid3">
         <div class="field"><label for="fType">類型</label><select id="fType"></select></div>
         <div class="field date-field"><label for="fDate" id="lblDate">事件日期 *</label><input type="date" id="fDate" required></div>
-        <div class="field date-field"><label for="fTime">時間（可空白）</label><input type="time" id="fTime"></div>
+        <div class="field date-field"><label for="fTime">時間（可空白）</label><input type="text" class="t24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="如 1530" id="fTime"></div>
       </div>
       <div class="rule-box float-note" id="floatNote" style="background:#f7faf8;border-color:#cfe3da;color:var(--accent);font-size:14px"></div>
       <div class="field"><label for="fTitle">事由 *</label><input id="fTitle" list="titleList" required placeholder="例如：個案服務異動、家訪、補件"></div>
@@ -740,8 +758,8 @@
       <fieldset class="only-visit"><legend>訪視完成資料（狀態改為「已完成」時必填）</legend>
         <div class="grid3">
           <div class="field"><label for="fVisitDate">訪視日期</label><input type="date" id="fVisitDate"></div>
-          <div class="field"><label for="fVisitTime">時間</label><input type="time" id="fVisitTime"></div>
-          <div class="field only-home"><label for="fVisitEnd">結束時間（選填）</label><input type="time" id="fVisitEnd"></div>
+          <div class="field"><label for="fVisitTime">時間</label><input type="text" class="t24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="如 1530" id="fVisitTime"></div>
+          <div class="field only-home"><label for="fVisitEnd">結束時間（選填）</label><input type="text" class="t24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="如 1530" id="fVisitEnd"></div>
         </div>
         <div class="grid2 only-call">
           <div class="field"><label for="fContact">聯繫對象</label><select id="fContact"></select></div>
@@ -870,6 +888,21 @@
 </dialog>
 <datalist id="workList"><option value="特殊狀況處理"><option value="請假確認"><option value="人力調度"><option value="臨時工作安排"><option value="其他需追蹤事項"></datalist>
 
+<!-- 編輯簽約資料 -->
+<dialog id="ctDlg">
+  <div class="dlg-body">
+    <h3 style="margin-top:0;font-size:18px" tabindex="-1" autofocus>✏️ 編輯簽約資料</h3>
+    <p class="muted small" id="ctInfo"></p>
+    <div class="field"><label for="ctName">個案名稱</label><input id="ctName"></div>
+    <div class="grid2">
+      <div class="field"><label for="ctMonth">簽約月份</label><input id="ctMonth" type="month"></div>
+      <div class="field"><label for="ctCode">個案代碼（選填）</label><input id="ctCode"></div>
+    </div>
+    <p class="muted small">改簽約月份時，尚未完成的家訪、電訪與紀錄會依新月份重新排列；已完成的保留原月份，變更會記錄在每筆事件的變更紀錄中。</p>
+  </div>
+  <div class="dlg-foot"><button id="ctCancel">取消</button><button class="primary" id="ctSave">儲存</button></div>
+</dialog>
+
 <!-- Google 雲端硬碟備份 -->
 <dialog id="gdDlg">
   <div class="dlg-body">
@@ -941,8 +974,8 @@
       <div class="muted" id="vdSub" style="margin-bottom:12px"></div>
       <div class="grid3">
         <div class="field"><label for="vdDate" id="vdDateLbl">日期 *</label><input type="date" id="vdDate" required></div>
-        <div class="field"><label for="vdTime" id="vdTimeLbl">時間 *</label><input type="time" id="vdTime" required></div>
-        <div class="field" id="vdEndWrap"><label for="vdEnd">結束時間（選填）</label><input type="time" id="vdEnd"></div>
+        <div class="field"><label for="vdTime" id="vdTimeLbl">時間 *</label><input type="text" class="t24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="如 1530" id="vdTime" required></div>
+        <div class="field" id="vdEndWrap"><label for="vdEnd">結束時間（選填）</label><input type="text" class="t24" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="如 1530" id="vdEnd"></div>
       </div>
       <div class="grid2" id="vdContactWrap">
         <div class="field"><label for="vdContact">聯繫對象 *</label><select id="vdContact"></select></div>
@@ -1462,6 +1495,7 @@ function updateContactNote() {
 async function saveVisitDone(ev) {
   ev.preventDefault();
   const e = byId(visitTarget); if (!e) return;
+  for (const id of ['#vdTime', '#vdEnd']) { const t = normTime($(id).value); if (t === null) return toast('時間格式不正確，請輸入例如 1530 或 15:30'); $(id).value = t; }
   const d = { visitDate: $('#vdDate').value, visitTime: $('#vdTime').value, visitEnd: e.type === '家訪' ? $('#vdEnd').value : '',
     contactType: e.type === '電訪' ? $('#vdContact').value : '', contactNote: e.type === '電訪' ? $('#vdContactNote').value.trim() : '' };
   const miss = visitMissing(e.type, d);
@@ -1673,7 +1707,7 @@ async function addContract() {
   if (!name) return toast('請輸入個案名稱');
   if (!signMonth) return toast('請輸入簽約月份，例如 2026-12');
   if (contracts.some(c => c.status !== '已結案' && lc(c.name) === lc(name)) && !confirm(`已有服務中的個案「${name}」，確定再建立一筆？`)) return;
-  const c = { id: uid(), name, code, signMonth, pattern: [...VISIT_PATTERN], generated: 0, status: '服務中', createdAt: nowISO() };
+  const c = { id: uid(), name, code, signMonth, pattern: [...VISIT_PATTERN], generated: 0, status: '服務中', createdAt: nowISO(), sop: {}, sopLog: [] };
   contracts.push(c);
   await generateVisits(c, months);
   const cur = ymOf(todayStr), past = visitsOf(c).filter(e => ymOf(e.dueDate) < cur);
@@ -1730,7 +1764,7 @@ function contractCard(c) {
     const st = all.every(e => e.status === '已作廢') ? 'v-void' : all.every(ok) ? 'v-done' : all.some(e => alertInfo(e).some(i => i.lvl === 'over')) ? 'v-over' : m.ym === cur ? 'v-cur' : 'v-future';
     return `<div class="vchip ${st}">${ymLabel(m.ym)}${m.ym === lastYM(c) ? '<span class="vlast">末月</span>' : ''}<div class="vminis">${mini(m.v)}${mini(m.r)}</div></div>`;
   };
-  return `<div class="contract panel">
+  return `<div class="contract panel"><div class="ct-main">
     ${al ? `<div class="rule-alert" style="border-color:#b86e00;background:#fff4e0;color:#7a4a00">⏰ <b>${al.text}</b>：簽約期 ${ymLabel(c.signMonth)}～${ymLabel(lastYM(c))}，請辦理續約（延長）或結案。</div>` : ''}
     <div class="group-head"><h3>${esc(c.name)}</h3>${c.code ? `<span class="chip case">${esc(c.code)}</span>` : ''}
       <span class="badge ${c.status === '已結案' ? 'st-void' : 'st-done'}" style="text-decoration:none">${c.status}</span>
@@ -1747,8 +1781,65 @@ function contractCard(c) {
       return `<div class="vchips">${shown.map(chip).join('')}</div>${hidden ? `<details class="vmore"><summary class="muted">顯示全部 ${months.length} 個月</summary><div class="vchips">${months.map(chip).join('')}</div></details>` : ''}`;
     })()}
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">
+      <button data-c-edit="${c.id}">編輯簽約資料</button>
       ${c.status === '已結案' ? `<button data-c-reopen="${c.id}">重新開啟</button>` : `<button data-c-close="${c.id}">結案</button><button data-c-extend="${c.id}">續約／延長 6 個月</button>`}
-    </div></div>`;
+    </div></div>${sopPanel(c)}</div>`;
+}
+/* 簽約 SOP：每位個案各自勾選，記錄完成日期 */
+const SOP_STEPS = ['聯絡個案或案家簽約', '印服務照會單', '寫個案總表', '印契約書（蓋章裝訂）', '印服務紀錄單'];
+function sopPanel(c) {
+  const sop = c.sop || {}, k = SOP_STEPS.filter((_, i) => sop[i]).length, all = k === SOP_STEPS.length;
+  return `<aside class="ct-sop ${all ? 'done' : ''}">
+    <div class="sop-head"><b>簽約 SOP</b><span class="lv-pill ${all ? 'ok' : ''}" style="${all ? '' : 'background:var(--pink)'}">${all ? '✓ 完成' : '進行中'} ${k}/${SOP_STEPS.length}</span></div>
+    ${SOP_STEPS.map((st, i) => `<label class="sop-step ${sop[i] ? 'done' : ''}"><input type="checkbox" data-sop="${c.id}|${i}" ${sop[i] ? 'checked' : ''}><span>(${i + 1}) ${esc(st)}</span>${sop[i] ? `<em>${md(sop[i])}</em>` : ''}</label>`).join('')}
+  </aside>`;
+}
+async function toggleSop(key, checked) {
+  const [id, i] = key.split('|'), c = contracts.find(x => x.id === id); if (!c) return;
+  c.sop = c.sop || {}; c.sopLog = c.sopLog || [];
+  if (checked) c.sop[i] = todayStr; else delete c.sop[i];
+  c.sopLog.push({ at: nowISO(), step: +i, done: checked });
+  await saveContracts();
+  if (checked && SOP_STEPS.every((_, j) => c.sop[j])) toast(`${c.name} 的簽約 SOP 全部完成 ✓`);
+  render();
+}
+/* 編輯簽約資料：可改個案名稱、代碼、簽約月份（未完成的訪視會跟著移動） */
+let editingContract = null;
+function openContractEdit(id) {
+  const c = contracts.find(x => x.id === id); if (!c) return;
+  editingContract = id;
+  $('#ctName').value = c.name; $('#ctCode').value = c.code || ''; $('#ctMonth').value = c.signMonth;
+  $('#ctInfo').textContent = `目前簽約期 ${ymLabel(c.signMonth)}～${ymLabel(lastYM(c))}，共 ${c.generated} 個月。`;
+  $('#ctDlg').showModal();
+}
+async function saveContractEdit() {
+  const c = contracts.find(x => x.id === editingContract); if (!c) return;
+  const name = $('#ctName').value.trim(), code = $('#ctCode').value.trim(), sm = parseYM($('#ctMonth').value);
+  if (!name) return toast('請輸入個案名稱');
+  if (!sm) return toast('請輸入簽約月份，例如 2026-12');
+  const vs = visitsOf(c), log = [];
+  if (sm !== c.signMonth) {
+    const done = vs.filter(e => e.status === '已完成'), open = vs.filter(e => isOpen(e));
+    if (!confirm(`簽約月份由 ${ymLabel(c.signMonth)} 改為 ${ymLabel(sm)}？\n・未完成的 ${open.length} 項家訪／電訪／紀錄會依新月份重新排列\n${done.length ? `・已完成的 ${done.length} 項保留在原本的月份\n` : ''}・簽約期改為 ${ymLabel(sm)}～${ymLabel(ymAdd(sm, c.generated - 1))}`)) return;
+    const note = `簽約月份由 ${ymLabel(c.signMonth)} 改為 ${ymLabel(sm)}`;
+    for (const e of open) {
+      const ym = ymAdd(sm, e.seq ?? 0);
+      await applyChange(e, { date: ym + '-01', dueDate: monthEnd(ym), note: `簽約個案自動排程：第 ${(e.seq ?? 0) + 1} 個月（${+ym.slice(5)} 月${e.type}），本月內完成，期限 ${md(monthEnd(ym))}` }, note);
+    }
+    log.push(['簽約月份', ymLabel(c.signMonth), ymLabel(sm)]);
+    c.signMonth = sm;
+  }
+  if (name !== c.name || code !== (c.code || '')) {
+    for (const e of vs) await applyChange(e, { title: `${e.type}｜${name}`, caseCode: code || name }, '修改簽約個案資料');
+    if (name !== c.name) log.push(['個案名稱', c.name, name]);
+    if (code !== (c.code || '')) log.push(['個案代碼', c.code || '（無）', code || '（無）']);
+    c.name = name; c.code = code;
+  }
+  if (!log.length) { $('#ctDlg').close(); return toast('沒有變更'); }
+  c.history = (c.history || []).concat(log.map(([f, a, b]) => ({ at: nowISO(), field: f, from: a, to: b })));
+  await saveContracts();
+  $('#ctDlg').close(); render();
+  toast('已更新：' + log.map(([f]) => f).join('、'));
 }
 function contractsHTML() {
   const f = filters.contracts || (filters.contracts = { status: '服務中', text: '' });
@@ -1922,7 +2013,7 @@ function openLeave(id) {
     <div class="lv-list">${e.leaveItems.map(row).join('') || '<p class="muted">排班表中沒有這位居服員當天的個案。可以在下方手動新增，或先到「排班表」登錄後按「從排班表重新帶入」。</p>'}</div>
     <div class="lv-add">
       <input id="lvClient" list="clientList" placeholder="手動新增個案姓名">
-      <input id="lvTime" placeholder="時間（選填）">
+      <input id="lvTime" class="t24r" inputmode="numeric" autocomplete="off" placeholder="時間，如 0900-1100（選填）">
       <button id="lvAddBtn">＋ 新增</button>
     </div>
     <div class="field" style="margin-top:12px"><label>備註</label><textarea id="lvNote" style="min-height:60px">${esc(e.note)}</textarea></div>
@@ -1965,7 +2056,8 @@ async function leaveClick(t) {
   }
   if (t.id === 'lvAddBtn') {
     const client = $('#lvClient').value.trim(); if (!client) { toast('請輸入個案姓名'); return true; }
-    e.leaveItems.push({ id: uid(), client, caseCode: '', time: $('#lvTime').value.trim(), rosterId: '', done: false, result: '', sub: '' });
+    const tm = normRange($('#lvTime').value); if (tm === null) { toast('時間格式不正確，例如 0900-1100'); return true; }
+    e.leaveItems.push({ id: uid(), client, caseCode: '', time: tm, rosterId: '', done: false, result: '', sub: '' });
     await leaveChange(e, [{ field: '個案清單', from: '', to: `新增 ${client}` }]); refresh(); return true;
   }
   return false;
@@ -2064,7 +2156,7 @@ function rosterHTML() {
           <div class="ro-add">
             <div class="ro-days pick">${WD_ORDER.map(w => `<label class="wd-pick ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}"><span>${WEEK[w]}</span><input type="checkbox" class="reDay" value="${w}"></label>`).join('')}</div>
             <input class="reClient" list="clientList" placeholder="個案姓名">
-            <input class="reTime" placeholder="時間，如 09:00-11:00">
+            <input class="reTime t24r" inputmode="numeric" autocomplete="off" placeholder="時間，如 0900-1100">
             <button data-r-add-entry="${cg.id}">＋ 加入</button>
           </div></div>`; }).join('') || '<p class="muted">還沒有居服員。</p>'}
     </section>
@@ -2079,7 +2171,9 @@ async function rosterClick(t) {
     const card = el.closest('.ro-card'), days = [...card.querySelectorAll('.reDay:checked')].map(c => +c.value);
     const client = card.querySelector('.reClient').value.trim();
     if (!client || !days.length) { toast('請填個案姓名並勾選星期'); return true; }
-    roster.entries.push({ id: uid(), cgId: el.dataset.rAddEntry, client, caseCode: (contracts.find(c => c.name === client) || {}).code || '', time: card.querySelector('.reTime').value.trim(), days });
+    const tm = normRange(card.querySelector('.reTime').value);
+    if (tm === null) { toast('時間格式不正確，例如 0900-1100 或 09:00-11:00'); card.querySelector('.reTime').focus(); return true; }
+    roster.entries.push({ id: uid(), cgId: el.dataset.rAddEntry, client, caseCode: (contracts.find(c => c.name === client) || {}).code || '', time: tm, days });
     await saveRoster(); render(); toast(`已加入 ${client}`); return true;
   }
   if ((el = t.closest('[data-new-leave]'))) { openLeaveNew({ cgName: el.dataset.newLeave, date: view === 'roster' ? (filters.rosterDate || selected) : selected }); return true; }
@@ -2455,11 +2549,11 @@ function snRender() {
   $('#snRowsWrap').classList.remove('hidden');
   $('#snRows').innerHTML = snState.rows.map((r, i) => `<div class="sn-row" data-sn="${i}">
     <input class="sn-name" list="cgList" value="${esc(r.name)}" placeholder="姓名">
-    <input class="sn-time" value="${esc(r.time)}" placeholder="時間，如 08:00-12:00">
+    <input class="sn-time t24r" inputmode="numeric" autocomplete="off" value="${esc(r.time)}" placeholder="時間，如 0800-1200">
     <button class="lv-del" data-sn-del="${i}" title="刪除">×</button></div>`).join('') || '<p class="muted">沒有辨識到人員，請按「新增人員」手動輸入。</p>';
 }
 function snCollect() {
-  $$('#snRows .sn-row').forEach(el => { const r = snState.rows[+el.dataset.sn]; if (r) { r.name = el.querySelector('.sn-name').value.trim(); r.time = el.querySelector('.sn-time').value.trim(); } });
+  $$('#snRows .sn-row').forEach(el => { const r = snState.rows[+el.dataset.sn]; if (r) { r.name = el.querySelector('.sn-name').value.trim(); const tm = normRange(el.querySelector('.sn-time').value); r.time = tm === null ? el.querySelector('.sn-time').value.trim() : tm; } });
 }
 async function snSave() {
   snCollect();
@@ -2533,7 +2627,7 @@ function openShift(id) {
     <div class="sh-rows">${e.shiftItems.map(i => `<div class="sh-row ${i.done ? 'done' : ''}" data-shi="${i.id}">
       <input type="checkbox" data-sh="${e.id}|${i.id}" ${i.done ? 'checked' : ''} title="完成">
       <input class="sh-name" data-f="name" value="${esc(i.name)}" list="cgList">
-      <input class="sh-time" data-f="time" value="${esc(i.time)}" placeholder="時間">
+      <input class="sh-time t24r" inputmode="numeric" autocomplete="off" data-f="time" value="${esc(i.time)}" placeholder="如 0800-1200">
       <button class="lv-del" data-sh-del="${i.id}" title="刪除">×</button>
       <input class="sh-work" data-f="work" value="${esc(i.work)}" list="workList" placeholder="工作安排（如：請假確認、人力調度）">
       <input class="sh-note" data-f="note" value="${esc(i.note)}" placeholder="備註">
@@ -2575,7 +2669,13 @@ function noteSerialize(el) {
   const c = el.cloneNode(true);
   c.querySelectorAll('img').forEach(img => { if (img.dataset.nimg) img.removeAttribute('src'); else img.remove(); });
   c.querySelectorAll('script,style,iframe').forEach(x => x.remove());
-  c.querySelectorAll('*').forEach(x => [...x.attributes].forEach(at => { if (!['data-nimg', 'class'].includes(at.name)) x.removeAttribute(at.name); }));
+  const okColor = v => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(String(v).trim());
+  c.querySelectorAll('*').forEach(x => [...x.attributes].forEach(at => {
+    if (['data-nimg', 'class'].includes(at.name)) return;
+    if (at.name === 'color' && x.tagName === 'FONT' && okColor(at.value)) return;   // 保留字體顏色
+    if (at.name === 'style') { const m = at.value.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i); if (m && okColor(m[1])) { x.setAttribute('style', 'color:' + m[1].trim()); return; } }
+    x.removeAttribute(at.name);
+  }));
   return c.innerHTML;
 }
 async function hydrateNoteImages(root) {
@@ -2633,6 +2733,7 @@ function notesHTML() {
         <button data-cmd="h3" title="標題">標題</button>
         <button data-cmd="ul" title="項目清單">• 清單</button>
         <button data-cmd="check" title="勾選項目">☐ 待辦</button>
+        <span class="note-colors" title="字體顏色：先選取文字再點顏色">${NOTE_COLORS.map(([c, n]) => `<button class="swatch" data-color="${c}" title="${n}" style="--sw:${c}"></button>`).join('')}<label class="swatch custom" title="自選顏色"><input type="color" id="npColor" value="#4FAEE3"></label><button class="swatch clear" data-color="" title="清除顏色">✕</button></span>
         <button id="npPaste">📋 貼上截圖</button>
         <label class="note-file">🖼 插入圖片<input type="file" id="npFile" accept="image/*" multiple hidden></label>
         <span class="note-tools-r"><button id="npRename" class="small">分頁改名</button><button id="npDel" class="small danger">刪除分頁</button></span>
@@ -2668,6 +2769,7 @@ async function notesClick(t) {
     if (!confirm(`刪除整本筆記「${nb.title}」（含 ${nb.pages.length} 個分頁）？`)) return true;
     notesData.notebooks = notesData.notebooks.filter(n => n !== nb); await saveNotes(); filters.noteId = ''; render(); return true;
   }
+  if ((el = t.closest('[data-color]'))) { applyNoteColor(el.dataset.color); return true; }
   if ((el = t.closest('[data-cmd]'))) {
     const ed = $('#noteEditor'); ed.focus();
     if (noteRange && ed.contains(noteRange.startContainer)) { const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(noteRange); }
@@ -2688,6 +2790,18 @@ async function notesClick(t) {
     return true;
   }
   return false;
+}
+// 字體顏色：先選取文字，再點顏色
+const NOTE_COLORS = [['#3D5170', '深藍（預設）'], ['#4FAEE3', '天藍'], ['#E5607A', '紅'], ['#F28AA5', '粉紅'], ['#E79A2B', '橘'], ['#3E9A6A', '綠'], ['#8B78D8', '紫'], ['#B98A6E', '咖啡']];
+function applyNoteColor(color) {
+  const ed = $('#noteEditor'); if (!ed) return;
+  ed.focus();
+  if (noteRange && ed.contains(noteRange.startContainer)) { const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(noteRange); }
+  if (getSelection().isCollapsed) { toast('請先選取要變色的文字'); return; }
+  document.execCommand('styleWithCSS', false, false);
+  if (color) document.execCommand('foreColor', false, color);
+  else { document.execCommand('foreColor', false, '#3D5170'); }
+  scheduleNoteSave();
 }
 // 筆記內點「☐」可切換成「☑」
 function toggleNoteCheck(ev) {
@@ -2726,6 +2840,10 @@ function dayActivity(d) {
     else if (/^補建個案：建檔前已完成$/.test(note)) add('補建個案：過去月份標記完成', '標記', e);
   }));
   const summary = [...groups].map(([label, g]) => `${label}（${g.verb} ${g.ids.size} 項）`);
+  contracts.forEach(c => {   // 簽約 SOP：當天勾選完成的步驟
+    const st = (c.sopLog || []).filter(l => l.done && ymd(new Date(l.at)) === d && (c.sop || {})[l.step]).map(l => l.step).sort((x, y) => x - y).map(i => SOP_STEPS[i]);
+    if (st.length) summary.push(`簽約 SOP（${c.name}）完成：${[...new Set(st)].join('、')}`);
+  });
   runs.forEach(r => {   // 每月固定排程／勾選清單：當天完成的項目
     const t = tplById(r.tplId); if (!t) return;
     if (t.kind === 'task' && r.done && r.doneDate === d) summary.push(`完成每月固定事項：${runTitle(t, r)}（${ymLabel(r.ym)}）`);
@@ -3122,6 +3240,11 @@ async function pasteFromClipboard() {
 async function saveEditor(ev) {
   ev.preventDefault();
   const v = id => $(id).value.trim();
+  for (const id of ['#fTime', '#fVisitTime', '#fVisitEnd']) {   // 24 小時制：1530 → 15:30
+    const t = normTime($(id).value);
+    if (t === null) { alert('時間格式不正確，請輸入例如 1530 或 15:30（24 小時制）'); $(id).focus(); return; }
+    $(id).value = t;
+  }
   const type = v('#fType');
   const data = {
     type, date: editing && editing.floating ? editing.date : v('#fDate'), time: editing && editing.floating ? '' : v('#fTime'), title: v('#fTitle'), caseCode: v('#fCase'),
@@ -3703,6 +3826,7 @@ document.addEventListener('click', async ev => {
   if ($('#leaveDlg').open && t.closest('#leaveBody')) { if (t.closest('[data-lv-toggle]')) ev.preventDefault(); if (await leaveClick(t)) { ev.preventDefault(); return; } }
   if (await rosterClick(t)) { ev.preventDefault(); return; }
   { const m = await monthlyClick(t); if (m) { if (m !== 'keep') ev.preventDefault(); return; } }
+  if ((el = t.closest('[data-sop]')) && el.tagName === 'INPUT') return toggleSop(el.dataset.sop, el.checked);
   if (await notesClick(t)) { ev.preventDefault(); return; }
   if ((el = t.closest('[data-note-go]'))) { const [n, pg] = el.dataset.noteGo.split('|'); filters.noteId = n; filters.pageId = pg; $('#q').value = ''; searchQ = ''; view = 'notes'; lastView = 'notes'; render(); return; }
   if ((el = t.closest('[data-sh]')) && el.tagName === 'INPUT') return shiftToggle(el.dataset.sh, el.checked);
@@ -3771,6 +3895,7 @@ document.addEventListener('click', async ev => {
   if (t.id === 'contractAdd') return addContract();
   if ((el = t.closest('[data-group]'))) return openGroup(el.dataset.gdate || todayStr, el.dataset.group, !!el.dataset.galert);
   if ((el = t.closest('[data-c-extend]'))) return extendContract(el.dataset.cExtend, 6);
+  if ((el = t.closest('[data-c-edit]'))) return openContractEdit(el.dataset.cEdit);
   if ((el = t.closest('[data-c-close]'))) return closeContract(el.dataset.cClose);
   if ((el = t.closest('[data-c-reopen]'))) return reopenContract(el.dataset.cReopen);
   if ((el = t.closest('[data-rule-save]'))) {
@@ -3989,6 +4114,8 @@ $('#main').addEventListener('paste', async ev => {
   const text = ev.clipboardData.getData('text/plain');   // 只貼純文字，避免帶入網頁格式
   if (text) document.execCommand('insertText', false, text);
 });
+$('#main').addEventListener('input', ev => { if (ev.target.id === 'npColor') applyNoteColor(ev.target.value); });
+$('#main').addEventListener('mousedown', ev => { if (ev.target.closest('.note-tools button')) ev.preventDefault(); });   // 點顏色時不要讓選取的文字失去選取
 $('#main').addEventListener('change', async ev => {
   if (ev.target.id === 'npFile') { for (const f of ev.target.files) await insertNoteImage(f); ev.target.value = ''; }
 });
@@ -4244,6 +4371,41 @@ setInterval(() => {
   else updateCloudBtn();
 }, 10000);
 
+/* ================= 24 小時制時間：1530 → 15:30、0900-1100 → 09:00-11:00 ================= */
+function normTime(v) {
+  v = String(v || '').trim().replace(/：/g, ':').replace(/\s+/g, '');
+  if (!v) return '';
+  let h, m, mm = v.match(/^(\d{1,2})[:.](\d{1,2})$/);
+  if (mm) { h = +mm[1]; m = +mm[2]; }
+  else if (/^\d{1,4}$/.test(v)) { if (v.length <= 2) { h = +v; m = 0; } else { h = +v.slice(0, -2); m = +v.slice(-2); } }
+  else return null;
+  if (h > 23 || m > 59) return null;
+  return `${pad(h)}:${pad(m)}`;
+}
+function normRange(v) {
+  v = String(v || '').trim().replace(/：/g, ':').replace(/[～~—–至到]/g, '-');
+  if (!v) return '';
+  let parts;
+  if (v.includes('-')) parts = v.split('-');
+  else if (/^\d{8}$/.test(v)) parts = [v.slice(0, 4), v.slice(4)];      // 09001100
+  else if (/^\d{1,4}\s+\d{1,4}$/.test(v)) parts = v.split(/\s+/);       // 900 1100
+  else parts = [v];
+  parts = parts.map(x => x.trim()).filter(Boolean);
+  if (!parts.length || parts.length > 2) return null;
+  const t = parts.map(normTime);
+  if (t.some(x => x === null)) return null;
+  if (t.length === 2 && t[1] <= t[0]) return null;
+  return t.join('-');
+}
+document.addEventListener('change', ev => {
+  const el = ev.target; if (!el.classList) return;
+  const range = el.classList.contains('t24r'); if (!range && !el.classList.contains('t24')) return;
+  const t = range ? normRange(el.value) : normTime(el.value);
+  if (t === null) { el.classList.add('invalid'); toast(range ? '時間格式不正確，例如 0900-1100 或 09:00-11:00（24 小時制）' : '時間格式不正確，例如 1530 或 15:30（24 小時制）'); return; }
+  el.classList.remove('invalid'); el.value = t;
+}, true);
+document.addEventListener('input', ev => { if (ev.target.classList && ev.target.classList.contains('invalid')) ev.target.classList.remove('invalid'); }, true);
+
 /* ================= 開啟密碼 =================
    程式裡只存放密碼經 PBKDF2（150,000 次）雜湊後的結果，不存明文 */
 const DEFAULT_LOCK = { salt: 'pc-lock-v1', iter: 150000, hash: '65926f3b8880d88afdcac11dbf3f36c5dcded307266004bb427047353a6eb940' };
@@ -4295,6 +4457,8 @@ async function changePassword(ev) {
   $('#pwDlg').close(); toast('密碼已變更，下次開啟時請使用新密碼');
 }
 $('#btnLockNow').onclick = lockNow;
+$('#ctSave').onclick = saveContractEdit;
+$('#ctCancel').onclick = () => $('#ctDlg').close();
 $('#btnNotifyMenu').onclick = () => { $('.more').open = false; $('#notifyBtn').click(); };
 $('#btnGdrive').onclick = openGdDlg;
 $('#cloudBtn').onclick = () => { if (gd.lastErr && gdDirty) return openGdDlg(); gdBackupInteractive(); };
